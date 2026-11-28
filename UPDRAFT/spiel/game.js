@@ -439,6 +439,7 @@
         haptics: true,
         shake: true,
         control: "twin",
+        autoJump: false,
         lang: "auto",
         mode: "classic",
         botLevel: "medium"
@@ -4662,50 +4663,54 @@
     }
     if (!state.touchZones) return;
     const a = state.touchZones;
-    const y = v.H - v.safe.b - 92 * u;
+    const pad2 = 10 * u;
+    const bottom = v.H - v.safe.b - pad2;
+    const h2 = Math.min(v.H * 0.36, 260 * u);
+    const top = bottom - h2;
+    const cy = top + h2 / 2;
     const pulse = 1 + Math.sin(time * 3) * 0.04;
-    ctx.globalAlpha = a;
-    ctx.strokeStyle = "#ffffff";
-    ctx.fillStyle = "rgba(255,255,255,0.12)";
-    ctx.lineWidth = 3 * u;
-    if (state.controlMode === "one") {
-      const x = v.W / 2 + Math.sin(time * 2) * 40 * u;
-      ctx.beginPath();
-      ctx.arc(x, y, 30 * u * pulse, 0, TAU4);
-      ctx.fill();
-      ctx.stroke();
-      drawText(ctx, "\u2194", x, y + 1, 26 * u, {
-        outline: 3 * u,
-        shadow: false
-      });
-    } else {
-      const lx = v.W * 0.22, rx = v.W * 0.78;
-      ctx.beginPath();
-      ctx.arc(lx, y, 44 * u * pulse, 0, TAU4);
-      ctx.fill();
-      ctx.stroke();
-      drawText(ctx, "\u25C0 \u25B6", lx, y + 1, 22 * u, {
-        outline: 3 * u,
-        shadow: false
-      });
-      ctx.beginPath();
-      ctx.arc(rx, y, 44 * u * pulse, 0, TAU4);
-      ctx.fill();
-      ctx.stroke();
-      drawText(ctx, "\u25B2", rx, y + 1, 28 * u, {
-        outline: 3 * u,
-        shadow: false
-      });
+    const panel = (x, w) => {
+      ctx.fillStyle = "rgba(255,255,255,0.14)";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 3 * u;
       ctx.setLineDash([
-        6 * u,
+        10 * u,
         8 * u
       ]);
-      ctx.strokeStyle = "rgba(255,255,255,0.5)";
       ctx.beginPath();
-      ctx.moveTo(v.W / 2, y - 70 * u);
-      ctx.lineTo(v.W / 2, y + 50 * u);
+      ctx.roundRect(x, top, w, h2, 26 * u);
+      ctx.fill();
       ctx.stroke();
       ctx.setLineDash([]);
+    };
+    const runIcon = (x, y) => drawText(ctx, "\u25C0  \u25B6", x, y, 30 * u * pulse, {
+      outline: 3 * u,
+      shadow: false
+    });
+    const jumpIcon2 = (x, y) => drawText(ctx, "\u25B2", x, y, 40 * u * pulse, {
+      outline: 3 * u,
+      shadow: false
+    });
+    ctx.globalAlpha = a;
+    if (state.controlMode === "one") {
+      panel(pad2, v.W - pad2 * 2);
+      const x = v.W / 2 + Math.sin(time * 2) * Math.min(80 * u, v.W * 0.2);
+      ctx.globalAlpha = a * 1.4;
+      ctx.fillStyle = "rgba(255,255,255,0.35)";
+      ctx.beginPath();
+      ctx.arc(x, cy + 18 * u, 30 * u * pulse, 0, TAU4);
+      ctx.fill();
+      runIcon(v.W / 2, cy + 18 * u);
+      if (!state.autoJump) jumpIcon2(v.W / 2, cy - 38 * u);
+    } else {
+      const half = (v.W - pad2 * 3) / 2;
+      const runLeft = state.controlMode !== "twinR";
+      const lx = pad2, rx = pad2 * 2 + half;
+      panel(lx, half);
+      if (!state.autoJump) panel(rx, half);
+      ctx.globalAlpha = a * 1.4;
+      runIcon((runLeft ? lx : rx) + half / 2, cy);
+      if (!state.autoJump) jumpIcon2((runLeft ? rx : lx) + half / 2, cy);
     }
     ctx.globalAlpha = 1;
   }
@@ -5448,7 +5453,7 @@
         } else {
           jumpQueued = true;
         }
-      } else if (e.clientX < innerWidth / 2 && !stick.active) {
+      } else if ((opts.getControlMode() === "twinR" ? e.clientX >= innerWidth / 2 : e.clientX < innerWidth / 2) && !stick.active) {
         p.role = "stick";
         startStick(e);
       } else {
@@ -5589,10 +5594,13 @@
     "world.ice": "EIS-GIPFEL",
     "world.space": "WELTALL",
     "tut.move.touch": "Links wischen: laufen",
-    "tut.move.one": "Ziehen: laufen",
+    "tut.move.touchR": "Rechts wischen: laufen",
+    "tut.move.one": "Irgendwo ziehen: laufen",
     "tut.move.keys": "\u2190 \u2192 laufen",
     "tut.jump.touch": "Rechts tippen: springen",
-    "tut.jump.one": "Halten: springt von selbst",
+    "tut.jump.touchR": "Links tippen: springen",
+    "tut.jump.one": "Tippen: springen \xB7 halten: springt von selbst",
+    "tut.jump.auto": "Springt von selbst \u2013 du lenkst nur",
     "tut.jump.keys": "LEERTASTE: springen",
     "tut.runup": "Anlauf = h\xF6her!",
     "tut.combo": "2+ Etagen = Kombo!",
@@ -5649,10 +5657,13 @@
     "settings.haptics": "Vibration",
     "settings.shake": "Bildschirmwackeln",
     "settings.controls": "Steuerung",
-    "settings.controls.twin": "Zwei Daumen",
-    "settings.controls.one": "Ein Daumen",
-    "settings.controls.twinHelp": "Links wischen = laufen \xB7 rechts tippen = springen",
-    "settings.controls.oneHelp": "Ziehen = laufen \xB7 halten = springt von selbst",
+    "settings.controls.twin": "Laufen links",
+    "settings.controls.twinR": "Laufen rechts",
+    "settings.controls.one": "\xDCberall",
+    "settings.controls.twinHelp": "Linke H\xE4lfte wischen = laufen \xB7 rechte H\xE4lfte tippen = springen",
+    "settings.controls.twinRHelp": "Rechte H\xE4lfte wischen = laufen \xB7 linke H\xE4lfte tippen = springen",
+    "settings.controls.oneHelp": "Irgendwo ziehen = laufen \xB7 tippen = springen \xB7 halten = springt von selbst",
+    "settings.autoJump": "Auto-Sprung",
     "settings.language": "Sprache",
     "settings.lang.auto": "Automatisch",
     "settings.reset": "Fortschritt zur\xFCcksetzen",
@@ -5918,10 +5929,13 @@
     "world.ice": "ICE PEAK",
     "world.space": "OUTER SPACE",
     "tut.move.touch": "Swipe left side: run",
-    "tut.move.one": "Drag: run",
+    "tut.move.touchR": "Swipe right side: run",
+    "tut.move.one": "Drag anywhere: run",
     "tut.move.keys": "\u2190 \u2192 run",
     "tut.jump.touch": "Tap right side: jump",
-    "tut.jump.one": "Hold: jumps by itself",
+    "tut.jump.touchR": "Tap left side: jump",
+    "tut.jump.one": "Tap: jump \xB7 hold: jumps by itself",
+    "tut.jump.auto": "Jumps by itself \u2013 just steer",
     "tut.jump.keys": "SPACE: jump",
     "tut.runup": "Run-up = higher!",
     "tut.combo": "2+ floors = combo!",
@@ -5978,10 +5992,13 @@
     "settings.haptics": "Vibration",
     "settings.shake": "Screen shake",
     "settings.controls": "Controls",
-    "settings.controls.twin": "Two thumbs",
-    "settings.controls.one": "One thumb",
-    "settings.controls.twinHelp": "Swipe left = run \xB7 tap right = jump",
-    "settings.controls.oneHelp": "Drag = run \xB7 hold = jumps by itself",
+    "settings.controls.twin": "Run on left",
+    "settings.controls.twinR": "Run on right",
+    "settings.controls.one": "Anywhere",
+    "settings.controls.twinHelp": "Swipe left half = run \xB7 tap right half = jump",
+    "settings.controls.twinRHelp": "Swipe right half = run \xB7 tap left half = jump",
+    "settings.controls.oneHelp": "Drag anywhere = run \xB7 tap = jump \xB7 hold = jumps by itself",
+    "settings.autoJump": "Auto jump",
     "settings.language": "Language",
     "settings.lang.auto": "Automatic",
     "settings.reset": "Reset progress",
@@ -7940,11 +7957,13 @@
       <div class="row col">
         <span data-i18n="settings.controls"></span>
         <div class="segmented" data-choice="control">
-          <button data-value="twin" data-i18n="settings.controls.twin"></button>
           <button data-value="one" data-i18n="settings.controls.one"></button>
+          <button data-value="twin" data-i18n="settings.controls.twin"></button>
+          <button data-value="twinR" data-i18n="settings.controls.twinR"></button>
         </div>
         <small class="help" id="controlHelp"></small>
       </div>
+      <div class="row"><span data-i18n="settings.autoJump"></span><button class="toggle" data-toggle="autoJump"></button></div>
       <div class="row col">
         <span data-i18n="settings.language"></span>
         <div class="segmented" data-choice="lang">
@@ -8135,7 +8154,7 @@
       for (const b of root.querySelectorAll("[data-mode]")) b.setAttribute("aria-pressed", String(b.dataset.mode === s.mode));
       for (const b of root.querySelectorAll("[data-bot]")) b.setAttribute("aria-pressed", String(b.dataset.bot === s.botLevel));
       $("#botSelect").hidden = s.mode !== "bot";
-      $("#controlHelp").textContent = t(s.control === "one" ? "settings.controls.oneHelp" : "settings.controls.twinHelp");
+      $("#controlHelp").textContent = t(s.control === "one" ? "settings.controls.oneHelp" : s.control === "twinR" ? "settings.controls.twinRHelp" : "settings.controls.twinHelp");
     }
     function setRecord() {
       const d = handlers.data();
@@ -8844,7 +8863,7 @@
     "tip.fever",
     "tip.record"
   ];
-  function createTutorial({ firstRun, runNumber, device, controlMode }) {
+  function createTutorial({ firstRun, runNumber, device, controlMode, autoJump = () => false }) {
     let i = 0;
     let stepAge = 0;
     let moved = 0;
@@ -8854,9 +8873,10 @@
     let override = null;
     function stepText(step2) {
       const dev = device();
-      const one = controlMode() === "one";
-      if (step2 === "move") return t(dev === "keyboard" ? "tut.move.keys" : one ? "tut.move.one" : "tut.move.touch");
-      if (step2 === "jump") return t(dev === "keyboard" ? "tut.jump.keys" : one ? "tut.jump.one" : "tut.jump.touch");
+      const mode = controlMode();
+      const touchKey = mode === "one" ? "one" : mode === "twinR" ? "touchR" : "touch";
+      if (step2 === "move") return t(dev === "keyboard" ? "tut.move.keys" : "tut.move." + touchKey);
+      if (step2 === "jump") return t(autoJump() ? "tut.jump.auto" : dev === "keyboard" ? "tut.jump.keys" : "tut.jump." + touchKey);
       return t("tut." + step2);
     }
     return {
@@ -9071,7 +9091,8 @@
         firstRun: !save.data.tutorial.done,
         runNumber,
         device: () => input.device,
-        controlMode: () => settings().control
+        controlMode: () => settings().control,
+        autoJump: () => settings().autoJump
       });
       state = "playing";
       renderer.setMenuView(false);
@@ -9384,7 +9405,8 @@
       const raw = input.read();
       if (run.ground !== null) groundTime += scaled;
       else groundTime = 0;
-      const autoJump = settings().control === "one" && raw.hold && Math.abs(raw.steer) > 0.2 && (Math.abs(run.vx) > MAX_SPEED * 0.7 || groundTime > 0.3);
+      const autoJump = settings().control === "one" && raw.hold && Math.abs(raw.steer) > 0.2 && (Math.abs(run.vx) > MAX_SPEED * 0.7 || groundTime > 0.3) || // setting "auto jump": jumps by itself after a short moment on the platform (time to steer)
+      settings().autoJump && groundTime > 0.12;
       step(run, {
         steer: raw.steer,
         jump: raw.jump,
@@ -9475,11 +9497,12 @@
       s.under = platformUnder(run);
       s.hint = state === "playing" ? hint : null;
       s.controlMode = settings().control;
+      s.autoJump = !!settings().autoJump;
       s.stick = state === "playing" ? input.stick : null;
       s.stickR = Math.max(38, Math.min(70, Math.min(innerWidth, innerHeight) * 0.12));
       const touch = input.device === "touch";
       const early = save.data.stats.runs < 3;
-      s.touchZones = touch && state === "playing" && early && (!tutorial?.done || run.time < 5) ? 0.32 : 0;
+      s.touchZones = !(touch && state === "playing") ? 0 : early && (!tutorial?.done || run.time < 5) ? 0.32 : run.time < 2.5 ? 0.24 * (1 - run.time / 2.5) : 0;
       s.keysHint = !touch && state === "playing" && save.data.stats.runs < 2 && run.time < 12 ? t("keys.hint") : null;
       const f = run.fog;
       if (state === "playing" && f.warnAt !== null && !f.active) {
