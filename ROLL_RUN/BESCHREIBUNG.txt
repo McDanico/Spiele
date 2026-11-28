@@ -1,0 +1,20 @@
+SPIELNAME
+ROLL RUN
+
+KURZBESCHREIBUNG (Deutsch)
+Roll eine Neon-Kugel über einen endlosen Highway, der immer schneller wird. Fahr nah an der Kante, weich knapp aus, bau deine Kombo auf und schlag die Tages-Strecke.
+
+SHORT DESCRIPTION (English)
+Roll a neon ball down an endless highway that keeps getting faster. Ride the edge, dodge close, build your combo and beat the daily course.
+
+STEUERUNG
+Handy (eine Hand):
+- Irgendwo hinlegen und seitlich ziehen = lenken
+- Schnell nach oben wischen = springen
+- Tippen mit einem zweiten Finger = auch springen
+Computer:
+- Pfeil links/rechts oder A/D = lenken
+- Leertaste oder Pfeil hoch = springen
+- Esc oder P = Pause, Enter oder R = nochmal
+- Maus: gedrückt ziehen = lenken, Rechtsklick = springen
+Das Tempo kommt von selbst. Es gibt kein Gas und keine Bremse.

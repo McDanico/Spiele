@@ -1,0 +1,18 @@
+SPIELNAME
+DRIFTLINE
+
+KURZBESCHREIBUNG (Deutsch)
+Surf auf schwebenden Rampen über einem Wolkenmeer und hol dir auf 14 Strecken Bronze, Silber und Gold. Halte dich an der hohen Seite der Rampe, nimm Tempo mit und fahr im Endlos-Modus so weit du kannst.
+
+SHORT DESCRIPTION (English)
+Surf floating ramps above a sea of clouds and earn bronze, silver and gold on 14 courses. Hold the high side of the ramp, carry your speed and see how far you can go in endless mode.
+
+STEUERUNG
+Handy:
+- Daumen irgendwo aufsetzen und seitlich ziehen = lenken (je weiter, desto stärker)
+- Die Kamera dreht von selbst
+Computer:
+- A/D oder Pfeil links/rechts zur hohen Seite der Rampe drücken und halten
+- Maus gedrückt halten und ziehen = lenken wie mit dem Daumen
+- Esc oder P = Pause, R = Neustart, Enter = nochmal
+Tipps "So surfst du" stehen im Pause-Bildschirm.

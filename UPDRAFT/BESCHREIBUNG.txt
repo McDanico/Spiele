@@ -1,0 +1,20 @@
+SPIELNAME
+UPDRAFT
+
+KURZBESCHREIBUNG (Deutsch)
+Spring mit deinem kleinen Helden endlos nach oben, von Plattform zu Plattform durch fünf bunte Welten. Bau mit Anlauf und Kombos immer höhere Sprünge auf und schlag deinen Rekord, den Bot-Rivalen und den Tagesturm.
+
+SHORT DESCRIPTION (English)
+Jump your little hero higher and higher, platform by platform, through five colorful worlds. Build bigger jumps with run-ups and combos, then beat your record, the bot rival and the daily tower.
+
+STEUERUNG
+Handy (Standard "Zwei Daumen"):
+- Linke Bildschirmhälfte wischen = laufen (je weiter, desto schneller)
+- Rechte Bildschirmhälfte tippen = springen
+Handy ("Ein Daumen", in den Einstellungen):
+- Ziehen = laufen, gedrückt halten = springt von selbst, kurz tippen = springen
+Computer:
+- A/D oder Pfeil links/rechts = laufen
+- Leertaste, W oder Pfeil hoch = springen
+- Esc oder P = Pause, R = Neustart, M = Ton an/aus
+- Maus: wie ein Finger (links ziehen = laufen, rechts klicken = springen)

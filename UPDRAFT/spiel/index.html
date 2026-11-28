@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <!-- TODO SDK: Hier muss das YouTube-Playables-SDK als ERSTES Skript geladen werden,
+       vor allem Spielcode. Laut Doku (developers.google.com/youtube/gaming/playables/reference/getting_started):
+       <script src="https://www.youtube.com/game_api/v1"></script>
+       Für die Offline-/Web-Version ist es absichtlich ausgeschaltet. Erst nach der Freischaltung einschalten. -->
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>UPDRAFT</title>
+  <meta name="theme-color" content="#1b0b3a">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="game" aria-label="UPDRAFT"></canvas>
+    <div id="ui">
+      <section class="screen loading" data-screen="loading">
+        <div class="logo small" aria-label="UPDRAFT"><span style="--i:0">U</span><span style="--i:1">P</span><span style="--i:2">D</span><span style="--i:3">R</span><span style="--i:4">A</span><span style="--i:5">F</span><span style="--i:6">T</span></div>
+        <div class="loading-bar"><i></i></div>
+        <small>LÄDT … / LOADING …</small>
+      </section>
+    </div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
