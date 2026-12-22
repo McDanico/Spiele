@@ -1,5 +1,6 @@
 @font-face { font-family: 'Lilita One'; src: url('../fonts/LilitaOne-latin.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Fredoka'; src: url('../fonts/Fredoka-latin.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+
 :root {
   --ink: #1b0b3a;
   --ink-soft: rgba(20, 6, 40, 0.72);
@@ -68,7 +69,7 @@ body { font-size: 1rem; }
   to { opacity: 1; transform: none; }
 }
 
-.pause, .settings, .confirm, .over, .board { background: rgba(20, 6, 40, 0.6); }
+.pause, .settings, .confirm, .over, .board, .offer { background: rgba(20, 6, 40, 0.6); }
 .menu { background: linear-gradient(180deg, rgba(20, 6, 40, 0.25), rgba(20, 6, 40, 0) 40%, rgba(20, 6, 40, 0.35)); }
 .loading { background: radial-gradient(circle at 50% 40%, #6a1fb0, var(--ink) 70%); gap: 1.4rem; }
 
@@ -234,7 +235,8 @@ button {
 }
 .record-card small { font-weight: 700; letter-spacing: 0.16em; color: var(--yellow); font-size: 0.8rem; }
 .record-card strong { font-weight: 600; font-size: 1.05rem; }
-.menu-row { display: flex; gap: 1rem; }
+.menu-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+@media (max-width: 330px) { .menu-row { gap: 0.4rem; } .btn-round { width: 3.1rem; height: 3.1rem; } }
 
 /* ---------- titles / game over ---------- */
 
@@ -534,6 +536,9 @@ input[type="range"]::-moz-range-thumb {
 
 /* game over rewards */
 .over { gap: 0.55rem; }
+.over-info, .over-actions { display: flex; flex-direction: column; align-items: center; gap: 0.55rem; min-height: 0; }
+.over-info { flex: 0 1 auto; }
+.over-actions { flex: none; }
 .over-hero-row { display: flex; align-items: center; gap: 0.8rem; }
 .over-hero { width: 5.6rem; height: 6.2rem; }
 .over .score-big { align-items: flex-start; }
@@ -941,6 +946,24 @@ input[type="range"]::-moz-range-thumb {
 .vs-row.won .you b { color: #7dff8a; }
 .vs-row.lost .bot b { color: #ff8a9a; }
 
+/* ---------- phase 4: optional ads ---------- */
+
+.btn-ad { --bg1: #7dffb0; --bg2: #17b978; }
+.offer-floor { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.offer-floor small { font-weight: 700; letter-spacing: 0.12em; opacity: 0.9; }
+.offer-floor strong { font-family: var(--display); font-weight: 400; font-size: 4.6rem; color: var(--yellow); text-shadow: 0 5px 0 var(--ink); }
+.offer-text { margin: 0; font-weight: 600; font-size: 1.1rem; max-width: 24rem; text-shadow: 0 2px 0 var(--ink); }
+.offer-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.9rem; margin-top: 0.4rem; }
+/* both ways are equally big */
+.btn-offer { width: min(80vw, 15rem); min-width: 0; min-height: 5.2rem; padding: 0.5rem 1rem 0.65rem; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 1.8rem; }
+.btn-offer b { font-weight: 400; display: inline-flex; align-items: center; gap: 0.45rem; }
+.btn-offer svg, .btn-double svg { width: 1.5rem; height: 1.5rem; flex: none; filter: drop-shadow(0 2px 0 var(--ink)); }
+.btn-offer small, .btn-double small { font-family: var(--ui); font-weight: 700; font-size: 0.85rem; letter-spacing: 0; text-shadow: 0 1px 0 var(--ink), 0 0 3px var(--ink); }
+.over-extras { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.6rem; }
+.btn-double { min-width: 0; display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.35rem 1.2rem 0.45rem; font-size: 1.15rem; text-align: left; }
+.btn-double span { display: flex; flex-direction: column; line-height: 1.1; }
+.btn-double b { font-weight: 400; }
+
 /* ---------- landscape / small heights ---------- */
 
 @media (max-height: 520px) {
@@ -948,6 +971,40 @@ input[type="range"]::-moz-range-thumb {
   .screen { gap: 0.5rem; }
   .score-big strong { font-size: 2.6rem; }
   .btn-xl, .btn-xxl { font-size: 1.7rem; padding: 0.55rem 1.8rem 0.65rem; }
+}
+/* low and wide: the result on the left, the buttons on the right */
+@media (max-height: 620px) and (min-aspect-ratio: 13/10) {
+  .over { flex-direction: row; gap: 1.6rem; }
+  .over-info { max-height: 100%; gap: 0.4rem; }
+  .over-actions { gap: 0.8rem; }
+  .over-title { font-size: 1.5rem; margin: 0; }
+  .over-hero { width: 3.4rem; height: 3.8rem; }
+  .over-details { flex: 0 1 auto; min-height: 3.2rem; max-height: none; }
+  .stats div { padding: 0.2rem 0.3rem; }
+  .goal { margin: 0; }
+}
+/* very low and wide: lists beside the controls instead of below them */
+@media (max-height: 420px) and (min-width: 800px) {
+  .screen { padding: 0.6rem; gap: 0.4rem; }
+  .menu { padding: 0.5rem; }
+  .menu .menu-top { gap: 0.4rem; }
+  .menu-bar { margin-top: 0; }
+  .menu .logo { font-size: 2.1rem; }
+  .mode-select, .bot-select { margin-top: 0; }
+  .record-card { padding: 0.2rem 1.2rem; }
+  .board, .wardrobe { display: grid; grid-template-columns: repeat(2, min(46vw, 26rem)); grid-template-rows: repeat(4, auto) 1fr; column-gap: 1.2rem; justify-content: center; justify-items: center; align-items: center; }
+  .board > *, .wardrobe > * { grid-column: 1; max-width: 100%; }
+  .board .board-card { grid-column: 2; grid-row: 1 / -1; align-self: stretch; }
+  .wardrobe .cat-tabs { grid-column: 2; grid-row: 1; }
+  .wardrobe .item-grid { grid-column: 2; grid-row: 2 / -1; align-self: stretch; min-height: 0; }
+  .wardrobe .screen-head { grid-row: 1; }
+  .title, .title.small { font-size: 1.5rem; }
+  .settings-card { max-height: 58vh; }
+}
+@media (max-height: 330px) and (min-width: 800px) {
+  .menu { gap: 0.25rem; }
+  .menu .btn-xl { font-size: 1.4rem; padding: 0.35rem 1.6rem 0.45rem; }
+  .menu .btn-round { width: 2.9rem; height: 2.9rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
