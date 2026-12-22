@@ -2,7 +2,7 @@
 // Alle Stellen für das YouTube SDK sind mit "TODO SDK" markiert.
 "use strict";
 (() => {
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/platform/youtube.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/platform/youtube.js
   function createYouTubePlatform(yt) {
     // TODO SDK: Adapter zum YouTube-SDK (ytgame). Nach der Freischaltung mit der offiziellen Test Suite prüfen.
     const safe = (fn, fallback) => {
@@ -62,12 +62,17 @@
     };
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/platform/platform.js
-  function createPlatform() {
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/platform/platform.js
+  async function createPlatform(search = typeof location !== "undefined" ? location.search : "") {
     // TODO SDK: Hier wird entschieden: echtes YouTube-SDK (ytgame) oder Spiel ohne YouTube.
     const yt = typeof ytgame !== "undefined" ? ytgame : null;
-    if (yt && yt.IN_PLAYABLES_ENV) return createYouTubePlatform(yt);
-    return createStandalonePlatform();
+    if (yt && yt.IN_PLAYABLES_ENV && !/[?&]sdk=mock\b/.test(search)) return createYouTubePlatform(yt);
+    try {
+      const { createMockPlatform } = await Promise.reject(new Error("not in this package"));
+      return createMockPlatform();
+    } catch {
+      return createStandalonePlatform();
+    }
   }
   function createStandalonePlatform() {
     const none = () => () => {
@@ -99,7 +104,7 @@
     };
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/systems/cosmetics.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/systems/cosmetics.js
   var RARITIES = [
     "common",
     "rare",
@@ -428,7 +433,7 @@
     });
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/systems/save.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/systems/save.js
   var SAVE_VERSION = 4;
   function defaultSave() {
     const save = {
@@ -681,7 +686,7 @@
     };
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/systems/haptics.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/systems/haptics.js
   function createHaptics(isEnabled) {
     const can = typeof navigator !== "undefined" && typeof navigator.vibrate === "function";
     const pulse = (pattern) => {
@@ -703,13 +708,12 @@
     };
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/audio/engine.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/audio/engine.js
   function createAudioEngine() {
     const AC = window.AudioContext || window.webkitAudioContext;
     const state = {
       platformEnabled: true,
       paused: false,
-      muted: false,
       music: 0.7,
       sfx: 0.9
     };
@@ -764,7 +768,7 @@
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       apply();
     }
-    const audible = () => state.platformEnabled && !state.muted && !state.paused;
+    const audible = () => state.platformEnabled && !state.paused;
     function apply() {
       if (!ctx) return;
       const t2 = ctx.currentTime;
@@ -796,9 +800,6 @@
       get ready() {
         return !!ctx && ctx.state === "running" && audible();
       },
-      get muted() {
-        return state.muted;
-      },
       // Call from a user gesture (pointerdown / keydown).
       unlock() {
         if (!ctx) build();
@@ -821,15 +822,6 @@
         state.paused = !!v;
         apply();
       },
-      setMuted(v) {
-        state.muted = !!v;
-        apply();
-      },
-      toggleMuted() {
-        state.muted = !state.muted;
-        apply();
-        return state.muted;
-      },
       setVolumes(music, sfx) {
         state.music = music;
         state.sfx = sfx;
@@ -839,7 +831,7 @@
   }
   var midiToFreq = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/audio/synth.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/audio/synth.js
   function voice(ctx, dest, t2, attack, peak, decay, sustain, release, dur) {
     const g = ctx.createGain();
     g.gain.setValueAtTime(1e-4, t2);
@@ -1036,7 +1028,7 @@
     n.connect(f).connect(g).connect(dest);
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/audio/music.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/audio/music.js
   var SONGS = [
     {
       bpm: 128,
@@ -2004,7 +1996,7 @@
     };
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/audio/sfx.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/audio/sfx.js
   var PENTA = [
     0,
     2,
@@ -2388,7 +2380,7 @@
     };
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/core/constants.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/core/constants.js
   var WIDTH = 560;
   var GAP = 72;
   var GRAVITY = 1050;
@@ -2413,6 +2405,7 @@
   var FOG_BASE_SPEED = 38;
   var FOG_SPEED_PER_FLOOR = 0.65;
   var FOG_EXTRA_SPEED_MAX = 52;
+  var REVIVE_HOLD = 3;
   var WORLD_SIZE = 25;
   var COIN_HEIGHT = 38;
   var COIN_REACH = 30;
@@ -2420,7 +2413,7 @@
   var jumpPower = (vx) => 450 + Math.min(MAX_SPEED, Math.abs(vx)) * 0.8;
   var worldOf = (floor) => Math.floor(Math.max(0, floor) / WORLD_SIZE);
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/render/color.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/render/color.js
   function hexToRgb(hex) {
     const h2 = hex.replace("#", "");
     const n = parseInt(h2.length === 3 ? h2.split("").map((c) => c + c).join("") : h2, 16);
@@ -2509,7 +2502,7 @@
     return obj;
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/render/biomes.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/render/biomes.js
   var BIOMES = [
     {
       id: "candy",
@@ -2748,7 +2741,7 @@
     " X"
   ][cycle] ?? " " + (cycle + 1);
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/core/rng.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/core/rng.js
   function hashString(str) {
     let h2 = 2166136261 >>> 0;
     for (let i = 0; i < str.length; i++) {
@@ -2778,7 +2771,7 @@
     };
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/render/background.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/render/background.js
   var LAYER_SPEEDS = [
     0.08,
     0.24,
@@ -3181,18 +3174,23 @@
   function createBackground() {
     const cache2 = /* @__PURE__ */ new Map();
     let W = 0, H2 = 0, dpr = 1;
-    function build(pal) {
-      const layers = [];
-      for (let L = 0; L < 3; L++) {
-        const c = document.createElement("canvas");
-        c.width = Math.ceil(W * dpr);
-        c.height = Math.ceil(H2 * dpr);
-        const g = c.getContext("2d");
-        g.scale(dpr, dpr);
-        PAINTERS[pal.id](g, W, H2, createRng(`${pal.id}:${L}:${pal.world}`), pal, L);
-        layers.push(c);
+    function buildLayer(pal, L) {
+      const c = document.createElement("canvas");
+      c.width = Math.ceil(W * dpr);
+      c.height = Math.ceil(H2 * dpr);
+      const g = c.getContext("2d");
+      g.scale(dpr, dpr);
+      PAINTERS[pal.id](g, W, H2, createRng(`${pal.id}:${L}:${pal.world}`), pal, L);
+      return c;
+    }
+    function tilesFor(pal) {
+      let t2 = cache2.get(pal.world);
+      if (!t2) {
+        if (cache2.size >= 3) cache2.delete(cache2.keys().next().value);
+        t2 = [];
+        cache2.set(pal.world, t2);
       }
-      return layers;
+      return t2;
     }
     return {
       setSize(w, h2, d) {
@@ -3204,11 +3202,14 @@
         cache2.clear();
       },
       prepare(pal) {
-        if (cache2.has(pal.world)) return cache2.get(pal.world);
-        if (cache2.size >= 3) cache2.delete(cache2.keys().next().value);
-        const t2 = build(pal);
-        cache2.set(pal.world, t2);
+        const t2 = tilesFor(pal);
+        while (t2.length < LAYER_SPEEDS.length) t2.push(buildLayer(pal, t2.length));
         return t2;
+      },
+      // Paints one layer of the next world in advance, so that a world change never stutters.
+      ahead(pal) {
+        const t2 = tilesFor(pal);
+        if (t2.length < LAYER_SPEEDS.length) t2.push(buildLayer(pal, t2.length));
       },
       draw(ctx, pal, camPx, alpha, layerCount, devicePx) {
         if (alpha <= 0) return;
@@ -3225,7 +3226,7 @@
     };
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/render/particles.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/render/particles.js
   var TAU2 = Math.PI * 2;
   function createParticles(max = 360) {
     const pool = Array.from({
@@ -3409,7 +3410,7 @@
     };
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/render/fx.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/render/fx.js
   function createFx() {
     const texts = Array.from({
       length: 28
@@ -3420,6 +3421,7 @@
       trauma: 0,
       flash: 0,
       flashColor: "#ffffff",
+      sinceFlash: 9,
       slowTime: 0,
       slowScale: 1,
       shouts: [],
@@ -3433,6 +3435,7 @@
       update(dt) {
         fx.trauma = Math.max(0, fx.trauma - dt * 1.6);
         fx.flash = Math.max(0, fx.flash - dt * 2.6);
+        fx.sinceFlash += dt;
         fx.comboPop = Math.max(0, fx.comboPop - dt * 4);
         if (fx.slowTime > 0) fx.slowTime = Math.max(0, fx.slowTime - dt);
         for (const t2 of texts) {
@@ -3479,7 +3482,10 @@
           Math.cos(time * 63.7) * s + Math.sin(time * 29.3) * s * 0.5
         ];
       },
+      // At most two full-screen flashes per second (photosensitivity rule: never more than three).
       doFlash(color2 = "#ffffff", amount = 0.6) {
+        if (fx.sinceFlash < 0.5) return;
+        fx.sinceFlash = 0;
         fx.flashColor = color2;
         fx.flash = Math.max(fx.flash, fx.reduced ? amount * 0.2 : amount);
       },
@@ -3553,7 +3559,7 @@
     return fx;
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/render/cosmetics-draw.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/render/cosmetics-draw.js
   var TAU3 = Math.PI * 2;
   var BODY = {
     x: 0,
@@ -3984,7 +3990,7 @@
     return `hsla(${(time * 260 + i * 22) % 360},100%,62%,${alpha})`;
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/render/character.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/render/character.js
   var clamp = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
   var CHEER_TIME = 1.1;
   var DEFAULT_SKIN = {
@@ -4301,7 +4307,7 @@
     ctx.restore();
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/render/text.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/render/text.js
   var FONT_DISPLAY = '"Lilita One", "Arial Black", "Arial Rounded MT Bold", sans-serif';
   var FONT_UI = '"Fredoka", "Arial Rounded MT Bold", system-ui, sans-serif';
   var OUTLINE = "#1b0b3a";
@@ -4325,7 +4331,7 @@
     ctx.fillText(text, x, y);
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/render/hud.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/render/hud.js
   var TAU4 = Math.PI * 2;
   var SHOUT_COLORS = [
     [
@@ -4794,7 +4800,7 @@
     }
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/render/renderer.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/render/renderer.js
   var TAU5 = Math.PI * 2;
   var PLAT_H = 18;
   var TRAIL_LEN = 26;
@@ -4844,6 +4850,7 @@
     let time = 0;
     let safeProbe = null;
     let trailStyle = "trail.rainbow";
+    let aheadFrame = 0;
     const sx = (x) => v.colX + x * v.scale;
     const sy = (y) => v.H - (y - v.cam) * v.scale;
     function readSafeArea() {
@@ -4892,7 +4899,8 @@
       return {
         a: worldPalette(i),
         b: worldPalette(i + 1),
-        t: t2
+        t: t2,
+        frac
       };
     }
     function drawSky(pa, pb, t2) {
@@ -5316,7 +5324,8 @@
       draw(state) {
         const { run } = state;
         ctx.setTransform(v.dpr, 0, 0, v.dpr, 0, 0);
-        const { a: pa, b: pb, t: t2 } = worldBlend();
+        const { a: pa, b: pb, t: t2, frac } = worldBlend();
+        if (frac > 0.3 && ++aheadFrame % 10 === 0) bg.ahead(pb);
         drawSky(pa, pb, t2);
         const camPx = v.cam * v.scale;
         bg.draw(ctx, pa, camPx, 1, quality.layers, v.dpr);
@@ -5391,7 +5400,7 @@
     };
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/input/input.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/input/input.js
   var clamp2 = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
   var DEAD_ZONE = 0.14;
   function createInput(target, opts) {
@@ -5560,7 +5569,7 @@
     };
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/ui/lang/de.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/ui/lang/de.js
   var de_default = {
     "loading": "L\xC4DT \u2026",
     "menu.play": "SPIELEN",
@@ -5585,8 +5594,6 @@
     "popup.fogIn": "NEBEL IN {n}",
     "popup.fog": "NEBEL STEIGT!",
     "popup.fever": "FEVER!",
-    "popup.soundOff": "TON AUS",
-    "popup.soundOn": "TON AN",
     "world.label": "WELT {n}",
     "world.candy": "BONBON-TURM",
     "world.neon": "NEON-STADT",
@@ -5626,6 +5633,19 @@
     "over.toRecord": "Nur noch {n} Etagen bis zu deinem Rekord!",
     "over.toRecordOne": "Nur noch 1 Etage bis zu deinem Rekord!",
     "over.again": "NOCHMAL",
+    "offer.title": "WEITERKLETTERN?",
+    "offer.floor": "ETAGE",
+    "offer.text": "Zur\xFCck auf Etage {n}. Der Nebel wartet kurz.",
+    "offer.yes": "WEITER",
+    "offer.yesSub": "mit kurzer Werbung",
+    "offer.no": "ERGEBNIS",
+    "offer.noSub": "ohne Werbung",
+    "offer.back": "WEITER GEHT\u2019S!",
+    "ad.double": "M\xDCNZEN \xD72",
+    "ad.doubleSub": "Werbung: +{n}",
+    "ad.doubled": "M\xDCNZEN VERDOPPELT!",
+    "ad.none": "WEITER OHNE WERBUNG",
+    "ad.noneSub": "Werbung nicht verf\xFCgbar oder abgebrochen.",
     "over.menu": "MEN\xDC",
     "lb.title": "BESTENLISTE",
     "lb.me": "MEINE RUNS",
@@ -5895,7 +5915,7 @@
     "item.color.robot": "Roboter"
   };
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/ui/lang/en.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/ui/lang/en.js
   var en_default = {
     "loading": "LOADING \u2026",
     "menu.play": "PLAY",
@@ -5920,8 +5940,6 @@
     "popup.fogIn": "FOG IN {n}",
     "popup.fog": "THE FOG RISES!",
     "popup.fever": "FEVER!",
-    "popup.soundOff": "SOUND OFF",
-    "popup.soundOn": "SOUND ON",
     "world.label": "WORLD {n}",
     "world.candy": "CANDY TOWER",
     "world.neon": "NEON CITY",
@@ -5961,6 +5979,19 @@
     "over.toRecord": "Only {n} floors to your record!",
     "over.toRecordOne": "Only 1 floor to your record!",
     "over.again": "AGAIN",
+    "offer.title": "KEEP CLIMBING?",
+    "offer.floor": "FLOOR",
+    "offer.text": "Back to floor {n}. The fog waits a moment.",
+    "offer.yes": "CONTINUE",
+    "offer.yesSub": "with a short ad",
+    "offer.no": "RESULTS",
+    "offer.noSub": "without an ad",
+    "offer.back": "KEEP CLIMBING!",
+    "ad.double": "COINS \xD72",
+    "ad.doubleSub": "Watch ad: +{n}",
+    "ad.doubled": "COINS DOUBLED!",
+    "ad.none": "NO REWARD",
+    "ad.noneSub": "The ad was not available or was closed early.",
     "over.menu": "MENU",
     "lb.title": "LEADERBOARD",
     "lb.me": "MY RUNS",
@@ -6230,7 +6261,7 @@
     "item.color.robot": "Robot"
   };
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/ui/i18n.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/ui/i18n.js
   var LANGS = {
     de: de_default,
     en: en_default
@@ -6246,7 +6277,7 @@
   function setLanguage(c) {
     code = LANGS[c] ? c : "en";
     current = LANGS[code];
-    document.documentElement.lang = code;
+    if (typeof document !== "undefined") document.documentElement.lang = code;
   }
   var languageCode = () => code;
   function t(key, params) {
@@ -6262,7 +6293,7 @@
     return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/systems/dates.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/systems/dates.js
   function localDate(d = /* @__PURE__ */ new Date()) {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
@@ -6280,7 +6311,7 @@
     return t2 - now;
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/core/bot.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/core/bot.js
   var BOT_LEVELS = {
     easy: {
       rank: 1,
@@ -6425,7 +6456,7 @@
   }
   var botFinalFloor = (b) => b.state === "crash" || b.state === "gone" ? b.end : b.floor;
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/systems/progression.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/systems/progression.js
   var xpToNext = (lvl) => 100 + 50 * (lvl - 1) + 5 * (lvl - 1) ** 2;
   function levelFromXp(total) {
     let lvl = 1;
@@ -6890,7 +6921,7 @@
     a
   ]));
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/render/preview.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/render/preview.js
   var TAU6 = Math.PI * 2;
   var CONFETTI = [
     "#ff4fa3",
@@ -7180,7 +7211,7 @@
     drawCharacter(ctx, W / 2, H2 - H2 * 0.06, k, anim, look || DEFAULT_SKIN);
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/ui/meta.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/ui/meta.js
   function h(tag, cls, text) {
     const el = document.createElement(tag);
     if (cls) el.className = cls;
@@ -7852,12 +7883,13 @@
     };
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/ui/screens.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/ui/screens.js
   var GEAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1L11 21h4l.4-2.9a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z"/></svg>';
   var TROPHY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 14.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8.4 12H8a4 4 0 0 1-4-4V5h3V3zm-1 4v1a2 2 0 0 0 1.3 1.9A10 10 0 0 1 7 7H6zm11 0a10 10 0 0 1-.3 2.9A2 2 0 0 0 18 8V7h-1z"/></svg>';
   var SHIRT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 3l-5 3 2 5 2-1v11h10V10l2 1 2-5-5-3c-.6 1.4-2.1 2.4-4 2.4S8.6 4.4 8 3z"/></svg>';
   var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z"/></svg>';
   var GIFT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9h18v4H3zM5 13h14v8H5zM11 9h2v12h-2zM12 9c-1-3-5-5-6-3s3 3 6 3zm0 0c1-3 5-5 6-3s-3 3-6 3z"/></svg>';
+  var AD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm5.5 4v8l7-4z"/></svg>';
   var LOGO = "UPDRAFT".split("").map((c, i) => `<span style="--i:${i}">${c}</span>`).join("");
   function template() {
     return `
@@ -7900,7 +7932,18 @@
     <button class="btn btn-ghost" data-action="menu" data-i18n="pause.menu"></button>
   </section>
 
+  <section class="screen offer" data-screen="offer" hidden>
+    <h2 class="title" data-i18n="offer.title"></h2>
+    <div class="offer-floor"><small data-i18n="offer.floor"></small><strong id="offerFloor">0</strong></div>
+    <p class="offer-text" id="offerText"></p>
+    <div class="offer-row">
+      <button class="btn btn-offer btn-ad" data-action="continueRun"><b>${AD}<span data-i18n="offer.yes"></span></b><small data-i18n="offer.yesSub"></small></button>
+      <button class="btn btn-offer btn-secondary" data-action="declineContinue"><b><span data-i18n="offer.no"></span></b><small data-i18n="offer.noSub"></small></button>
+    </div>
+  </section>
+
   <section class="screen over" data-screen="over" hidden>
+    <div class="over-info">
     <h2 class="over-title" data-i18n="over.title"></h2>
     <div class="over-hero-row">
       <canvas id="overHero" class="over-hero"></canvas>
@@ -7918,11 +7961,17 @@
     </div>
     <div class="over-details" id="overDetails"></div>
     <p class="goal" id="overGoal"></p>
-    <button class="btn btn-box" id="overBox" data-action="openBox" hidden>${GIFT}<span data-i18n="over.box"></span></button>
+    </div>
+    <div class="over-actions">
+    <div class="over-extras">
+      <button class="btn btn-box" id="overBox" data-action="openBox" hidden>${GIFT}<span data-i18n="over.box"></span></button>
+      <button class="btn btn-double btn-ad" id="overDouble" data-action="doubleCoins" hidden>${AD}<span><b data-i18n="ad.double"></b><small id="overDoubleSub"></small></span></button>
+    </div>
     <button class="btn btn-primary btn-xxl" data-action="again" data-i18n="over.again"></button>
     <div class="menu-row">
       <button class="btn btn-ghost" data-action="menu" data-i18n="over.menu"></button>
       <button class="btn-round" data-action="board" data-i18n-label="menu.board">${TROPHY}</button>
+    </div>
     </div>
   </section>
 
@@ -8232,8 +8281,28 @@
       el.textContent = "0";
       countAnim = requestAnimationFrame(stepAnim);
     }
+    function showOffer(floor) {
+      $("#offerFloor").textContent = floor;
+      $("#offerText").textContent = t("offer.text", {
+        n: floor
+      });
+      show("offer");
+    }
+    function showDoubleOffer(coins) {
+      $("#overDouble").hidden = !(coins > 0);
+      $("#overDoubleSub").textContent = t("ad.doubleSub", {
+        n: formatNumber(coins)
+      });
+    }
+    function showDoubled(total) {
+      $("#overDouble").hidden = true;
+      $("#overCoins").textContent = formatNumber(total);
+    }
     return {
       show,
+      showOffer,
+      showDoubleOffer,
+      showDoubled,
       meta,
       back: () => show(returnTo),
       get current() {
@@ -8246,7 +8315,7 @@
     };
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/core/tower.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/core/tower.js
   var MARGIN = 28;
   var MIN_WIDTH = 150;
   var MAX_SHIFT = 300;
@@ -8386,7 +8455,7 @@
     };
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/core/combo.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/core/combo.js
   var SHOUTS = [
     {
       at: 4,
@@ -8484,9 +8553,9 @@
     return c.timer === 0 ? comboEnd(c, out) : 0;
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/core/ghost.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/core/ghost.js
   var GHOST_DT = 0.1;
-  var GHOST_MAX_SAMPLES = 9e3;
+  var GHOST_MAX_SAMPLES = 6e3;
   var Y_STEP = 2;
   var Y_MAX = 65535 * Y_STEP;
   var B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -8573,7 +8642,7 @@
     return out;
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/core/run.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/core/run.js
   var clamp3 = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
   function createRun(opts = {}) {
     const tower = opts.tower || createTower(opts.seed || CLASSIC_SEED);
@@ -8609,8 +8678,10 @@
         active: false,
         warnAt: null,
         y: -FOG_MAX_LAG * 2,
-        speed: 0
+        speed: 0,
+        hold: 0
       },
+      revives: 0,
       stats: {
         jumps: 0,
         wallBounces: 0,
@@ -8707,6 +8778,10 @@
       return;
     }
     f.speed = FOG_BASE_SPEED + Math.min(FOG_EXTRA_SPEED_MAX, s.floor * FOG_SPEED_PER_FLOOR);
+    if (f.hold > 0) {
+      f.hold = Math.max(0, f.hold - dt);
+      f.speed = 0;
+    }
     f.y = Math.max(f.y + f.speed * dt, s.highestY - FOG_MAX_LAG);
     if (s.y < f.y - 8) {
       s.state = "lost";
@@ -8841,6 +8916,33 @@
     }
     s.alpha = s.acc / STEP;
   }
+  function reviveRun(s) {
+    if (s.state !== "lost" || s.revives > 0) return false;
+    const p = s.tower.get(s.floor);
+    s.revives++;
+    s.state = "playing";
+    s.reason = null;
+    s.x = s.px = p.x + p.w / 2;
+    s.y = s.py = p.y;
+    s.vx = s.vy = 0;
+    s.ground = s.lastFloor = p.i;
+    s.highestY = p.y;
+    s.coyote = COYOTE;
+    s.buffer = 0;
+    s.jumpLatch = true;
+    s.bounceLock = 0;
+    s.acc = 0;
+    s.alpha = 0;
+    s.combo = createCombo();
+    s.fog.y = p.y - FOG_MAX_LAG;
+    s.fog.speed = 0;
+    s.fog.hold = REVIVE_HOLD;
+    s.events.push({
+      kind: "revive",
+      floor: p.i
+    });
+    return true;
+  }
   function platformUnder(s) {
     for (let i = Math.floor(s.y / GAP); i >= 0; i--) {
       const p = s.tower.get(i);
@@ -8849,7 +8951,7 @@
     return null;
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/ui/tutorial.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/ui/tutorial.js
   var STEPS = [
     "move",
     "jump",
@@ -8936,7 +9038,7 @@
     };
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/systems/records.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/systems/records.js
   var RANKED_MODES = [
     "classic",
     "daily"
@@ -8960,7 +9062,28 @@
     return data.records[mode] || data.records.classic;
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/game.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/systems/ads.js
+  var ADS = {
+    continueTime: 20,
+    continueFloor: 15,
+    doubleMinCoins: 5,
+    gapSeconds: 180,
+    gapRuns: 3,
+    tapGuard: 0.5
+  };
+  var createAdState = () => ({
+    busy: false,
+    time: 0,
+    runs: 0,
+    doubled: false,
+    rewarded: false
+  });
+  var adsAvailable = (platform) => !!platform && platform.name !== "standalone";
+  var mayContinue = (st, run, botBeaten = false) => !st.busy && run.mode !== "daily" && run.revives === 0 && !botBeaten && run.time >= ADS.continueTime && run.floor >= ADS.continueFloor;
+  var mayDouble = (st, result) => !st.busy && !st.doubled && !!result && result.mode !== "daily" && result.coins >= ADS.doubleMinCoins;
+  var mayInterstitial = (st, result) => !st.busy && !st.rewarded && !!result && result.mode !== "daily" && !result.newRecord && !(result.bot && result.bot.won) && st.runs >= ADS.gapRuns && st.time >= ADS.gapSeconds;
+
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/game.js
   var BOT_LOOKS = Object.fromEntries(Object.entries(BOT_LEVELS).map(([id, cfg]) => [
     id,
     {
@@ -9028,6 +9151,11 @@
     let botWon = false;
     let botLead = 0;
     let lastOvertake = -10;
+    const ads = createAdState();
+    let offerTime = 0;
+    let lastResult = null;
+    let frozen = false;
+    let testInput = null;
     function refreshLabels() {
       labels = {
         floor: t("hud.floor"),
@@ -9097,10 +9225,10 @@
       state = "playing";
       renderer.setMenuView(false);
       ui.show("play");
-      audio.setPaused(false);
+      audio.setPaused(sdkPaused);
       music.setWorldNow(0);
       music.setLevel(1, false);
-      music.start();
+      if (!sdkPaused) music.start();
       last = performance.now();
       if (mode === "daily") fx.popup(t("daily.popup"), "#7ff4ff", 1.8, 0.3, 0.9, {
         sub: t("daily.sub")
@@ -9189,7 +9317,7 @@
       }
       music.setWorldNow(0);
       music.setLevel("menu");
-      music.start();
+      if (!sdkPaused) music.start();
     }
     function startDying() {
       state = "dying";
@@ -9199,19 +9327,103 @@
       fx.shake(0.3);
       haptics.heavy();
     }
+    async function runAd(show) {
+      ads.busy = true;
+      music.stop();
+      audio.setPaused(true);
+      try {
+        return await show();
+      } catch {
+        return false;
+      } finally {
+        ads.busy = false;
+        if (!sdkPaused) {
+          audio.setPaused(false);
+          music.start();
+        }
+      }
+    }
+    function offerContinue() {
+      state = "offer";
+      offerTime = 0;
+      storeBest(modeRecords(save.data, run.mode, localDate()));
+      save.flush();
+      ui.showOffer(run.floor);
+    }
+    async function acceptContinue() {
+      if (state !== "offer" || ads.busy || offerTime < ADS.tapGuard) return;
+      const current2 = run;
+      // TODO SDK: Werbung: Rewarded nur nach freiwilligem Klick (ytgame.ads)
+      const earned = await runAd(() => platform.showRewarded("continue_run"));
+      if (run !== current2 || state !== "offer") return;
+      if (!earned || !reviveRun(run)) {
+        finishRun();
+        ui.meta.toast(t("ad.none"), t("ad.noneSub"), "#7ff4ff");
+        return;
+      }
+      renderer.resetRun(run);
+      input.reset();
+      countdownLast = null;
+      groundTime = 0;
+      state = "playing";
+      ui.show("play");
+      last = performance.now();
+    }
+    function declineContinue() {
+      if (state === "offer" && !ads.busy && offerTime >= ADS.tapGuard) finishRun();
+    }
+    async function doubleCoins() {
+      if (state !== "over" || !adsAvailable(platform) || !mayDouble(ads, lastResult)) return;
+      const result = lastResult;
+      // TODO SDK: Werbung: Rewarded nur nach freiwilligem Klick (ytgame.ads)
+      const earned = await runAd(() => platform.showRewarded("double_coins"));
+      if (!earned) {
+        ui.meta.toast(t("ad.none"), t("ad.noneSub"), "#7ff4ff");
+        return;
+      }
+      ads.doubled = true;
+      ads.rewarded = true;
+      save.data.wallet.coins += result.coins;
+      save.flush();
+      ui.showDoubled(result.coins * 2);
+      ui.meta.toast(t("ad.doubled"), t("over.coinsPlus", {
+        n: formatNumber(result.coins)
+      }));
+      sfx.mission();
+    }
+    async function leaveOver(next) {
+      if (ads.busy) return;
+      if (state === "over" && adsAvailable(platform) && mayInterstitial(ads, lastResult)) {
+        ads.time = 0;
+        ads.runs = 0;
+        // TODO SDK: Werbung: Interstitial nur zwischen zwei Runden (ytgame.ads)
+        await runAd(() => platform.showInterstitial());
+      }
+      next();
+    }
+    function storeBest(rec) {
+      if (run.mode !== "bot" && (run.floor > rec.floor || run.floor === rec.floor && run.floor > 0 && !rec.ghost)) {
+        rec.floor = run.floor;
+        rec.ghost = encodeGhost(run.ghostRec);
+      }
+      rec.score = Math.max(rec.score, run.score);
+      rec.combo = Math.max(rec.combo, run.stats.bestCombo);
+    }
     function finishRun() {
       const data = save.data;
       const mode = run.mode;
       const today = localDate();
       const rec = modeRecords(data, mode, today);
+      const prevFloor = mode === "daily" ? rec.floor : run.recordFloor;
       const result = {
         mode,
         score: run.score,
         floor: run.floor,
         combo: run.stats.bestCombo,
         time: run.time,
-        prevFloor: mode === "bot" ? 0 : rec.floor,
-        newRecord: mode !== "bot" && run.floor > rec.floor && run.floor > 0
+        coins: run.coins,
+        prevFloor,
+        newRecord: mode !== "bot" && run.floor > prevFloor && run.floor > 0
       };
       let won = false;
       if (mode === "bot") {
@@ -9224,12 +9436,8 @@
           won,
           botFloor: bot.end
         };
-      } else if (run.floor > rec.floor || run.floor === rec.floor && run.floor > 0 && !rec.ghost) {
-        rec.floor = run.floor;
-        rec.ghost = encodeGhost(run.ghostRec);
       }
-      rec.score = Math.max(rec.score, run.score);
-      rec.combo = Math.max(rec.combo, run.stats.bestCombo);
+      storeBest(rec);
       if (mode === "daily" && data.stats.lastDailyDate !== today) {
         data.stats.lastDailyDate = today;
         data.stats.dailyDays++;
@@ -9269,9 +9477,14 @@
         world: run.world,
         newRecord: result.newRecord
       }, localDate());
+      ads.runs++;
+      ads.doubled = false;
+      ads.rewarded = false;
+      lastResult = result;
       save.flush();
       state = "over";
       ui.showGameOver(result, () => sfx.count(), report);
+      ui.showDoubleOffer(adsAvailable(platform) && mayDouble(ads, result) ? result.coins : 0);
       if (result.newRecord || won) setTimeout(() => sfx.record(), 300);
       if (bot && !won) renderer.botCheer();
     }
@@ -9390,6 +9603,12 @@
           fx.shake(0.35);
           haptics.heavy();
           break;
+        case "revive":
+          fx.popup(t("offer.back"), "#7dff8a", 1.6, 0.3, 1);
+          particles.burst(run.x, run.y + 24, BURST_COLORS, 24, 280, 3);
+          renderer.cheer();
+          sfx.mission();
+          break;
         default:
       }
     }
@@ -9402,7 +9621,8 @@
     }
     function updatePlaying(dt) {
       const scaled = dt * fx.timeScale;
-      const raw = input.read();
+      const raw = testInput ? testInput(run) : input.read();
+      ads.time += dt;
       if (run.ground !== null) groundTime += scaled;
       else groundTime = 0;
       const autoJump = settings().control === "one" && raw.hold && Math.abs(raw.steer) > 0.2 && (Math.abs(run.vx) > MAX_SPEED * 0.7 || groundTime > 0.3) || // setting "auto jump": jumps by itself after a short moment on the platform (time to steer)
@@ -9466,7 +9686,14 @@
         case "dying":
           dyingTime += dt;
           renderer.update(dt, run);
-          if (dyingTime > 1.15) finishRun();
+          if (dyingTime > 1.15) {
+            if (adsAvailable(platform) && mayContinue(ads, run, botWon)) offerContinue();
+            else finishRun();
+          }
+          break;
+        case "offer":
+          offerTime += dt;
+          renderer.update(dt, run);
           break;
         case "menu":
           menuTime += dt;
@@ -9490,7 +9717,7 @@
       s.hud = playing;
       s.labels = labels;
       s.scoreText = formatNumber(displayScore);
-      s.recordFloor = playing ? run.recordFloor : save.data.records.classic.floor;
+      s.recordFloor = playing || state === "offer" ? run.recordFloor : save.data.records.classic.floor;
       s.recordLabel = t("hud.record");
       s.fever = state === "playing" && run.combo.fever;
       s.look = look;
@@ -9575,10 +9802,12 @@
       if (sdkPaused) return;
       const rawDt = (now - last) / 1e3;
       last = now;
-      if (state === "playing" && rawDt > 1) pause();
-      const dt = Math.min(Math.max(rawDt, 0), 0.1);
-      monitorPerformance(dt);
-      update(dt);
+      if (!frozen) {
+        if (state === "playing" && rawDt > 1) pause();
+        const dt = Math.min(Math.max(rawDt, 0), 0.1);
+        monitorPerformance(dt);
+        update(dt);
+      }
       draw();
       rafId = requestAnimationFrame(frame);
     }
@@ -9592,6 +9821,7 @@
     platform.onPause(() => {
       sdkPaused = true;
       if (state === "playing") pause();
+      else if ((state === "dying" || state === "offer") && !ads.busy) finishRun();
       music.stop();
       audio.setPaused(true);
       cancelAnimationFrame(rafId);
@@ -9602,8 +9832,10 @@
     platform.onResume(() => {
       if (!sdkPaused) return;
       sdkPaused = false;
-      audio.setPaused(false);
-      if (state === "menu" || state === "over") music.start();
+      if (!ads.busy) {
+        audio.setPaused(false);
+        if (state !== "paused") music.start();
+      }
       loop();
     });
     // TODO SDK: Ton: YouTube-Stummschaltung beachten (isAudioEnabled)
@@ -9611,8 +9843,10 @@
     // TODO SDK: Ton: auf YouTube-Stummschaltung reagieren (onAudioEnabledChange)
     platform.onAudioEnabledChange((enabled) => audio.setPlatformEnabled(enabled));
     function onKey(k, e) {
+      if (ads.busy) return false;
       if (k === "escape" || k === "p") {
         if (ui.meta.modalOpen) ui.meta.closeModal();
+        else if (state === "offer") declineContinue();
         else if (state === "playing") pause();
         else if (state === "paused" && ui.current === "pause") resume();
         else if (ui.meta.modalOpen) ui.meta.closeModal();
@@ -9627,17 +9861,13 @@
       }
       if (e.repeat) return false;
       if (k === "r" && (state === "playing" || state === "paused" || state === "over")) {
-        startRun();
-        return true;
-      }
-      if (k === "m") {
-        const muted = audio.toggleMuted();
-        if (state === "playing") fx.popup(t(muted ? "popup.soundOff" : "popup.soundOn"), "#ffffff", 0.9, 0.5, 0.7);
+        leaveOver(startRun);
         return true;
       }
       if (k === "enter" && e.target?.tagName !== "BUTTON") {
         if (state === "menu" && ui.current === "menu") startRun();
-        else if (state === "over" && ui.current === "over") startRun();
+        else if (state === "offer") declineContinue();
+        else if (state === "over" && ui.current === "over") leaveOver(startRun);
         return state !== "playing";
       }
       return false;
@@ -9645,11 +9875,14 @@
     return {
       handlers: {
         play: startRun,
-        again: startRun,
+        again: () => leaveOver(startRun),
         restart: startRun,
+        continueRun: acceptContinue,
+        declineContinue,
+        doubleCoins,
         resume,
         pause,
-        menu: toMenu,
+        menu: () => leaveOver(toMenu),
         setting: changeSetting,
         confirmReset: async () => {
           await save.reset();
@@ -9703,7 +9936,25 @@
         },
         get state() {
           return state;
-        }
+        },
+        get ads() {
+          return ads;
+        },
+        set freeze(v) {
+          frozen = !!v;
+        },
+        set input(fn) {
+          testInput = fn;
+        },
+        // moves the time by hand (60 steps per second)
+        advance(seconds, until = null) {
+          for (let i = Math.round(seconds * 60); i > 0; i--) {
+            update(1 / 60);
+            if (until && until()) return true;
+          }
+          return false;
+        },
+        draw
       },
       start() {
         ensureDaily(save.data, localDate());
@@ -9717,12 +9968,12 @@
       },
       unlockAudio() {
         audio.unlock();
-        if (!sdkPaused && state !== "paused") music.start();
+        if (!sdkPaused && !ads.busy && state !== "paused") music.start();
       }
     };
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/core/plausibility.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/core/plausibility.js
   var isCount = (v) => Number.isFinite(v) && v >= 0 && Math.floor(v) === v;
   function isPlausibleRun({ floor, score, time, combo } = {}) {
     if (!isCount(floor) || !isCount(score)) return false;
@@ -9737,7 +9988,7 @@
     return true;
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/systems/leaderboard.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/systems/leaderboard.js
   var PERSONAL_MAX = 10;
   var valid = (e) => e && Number.isFinite(e.floor) && Number.isFinite(e.score);
   var byFloor = (a, b) => b.floor - a.floor || b.score - a.score || (a.date || 0) - (b.date || 0);
@@ -9804,7 +10055,7 @@
     };
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/platform/youtube-board.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/platform/youtube-board.js
   function createYouTubeBoard(platform, save) {
     // TODO SDK: Bestenliste auf YouTube: Bestwert per sendScore senden.
     return {
@@ -9822,7 +10073,7 @@
     };
   }
 
-  // PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/main.js
+  // ../PLAYABLES-ABGABE/_werkzeug/_arbeit/UPDRAFT/src/main.js
   function worldBoardLoader(platform, save, devMode) {
     if (platform.isPlayables) return () => createYouTubeBoard(platform, save);
     if (window.claude && typeof window.claude.use === "function") {
@@ -9841,7 +10092,7 @@
     return Promise.race([load, new Promise((r) => setTimeout(r, timeout))]);
   }
   async function boot() {
-    const platform = createPlatform();
+    const platform = await createPlatform();
     // TODO SDK: Spiel bereit (1/2): firstFrameReady – erstes Bild mit Ladebildschirm ist sichtbar
     requestAnimationFrame(() => requestAnimationFrame(() => platform.firstFrameReady()));
     const save = createSaveStore(platform);
