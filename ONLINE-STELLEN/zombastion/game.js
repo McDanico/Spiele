@@ -658,6 +658,45 @@
     trap: 1,
     trapPrice: 15
   };
+  var SCORE = {
+    head: 5,
+    combo: 4,
+    gate: 300
+  };
+  var DAILY = {
+    nightFrom: 6,
+    nightSpan: 12,
+    startCoins: 60
+  };
+  var RIVALS = [
+    {
+      id: "pebble",
+      skill: "casual",
+      coins: 30
+    },
+    {
+      id: "mortar",
+      skill: "weak",
+      coins: 60
+    },
+    {
+      id: "rust",
+      skill: "standard",
+      coins: 100
+    }
+  ];
+  var ENDLESS = {
+    castleNight: 6,
+    startCoins: 60,
+    breakTime: 20,
+    nightAt: (k) => 3 + k + Math.floor(k * k / 24)
+  };
+  var ADS = {
+    every: 3,
+    firstNight: 4,
+    firstSeconds: 120,
+    repairGate: 0.5
+  };
 
   // PLAYABLES-ABGABE/_werkzeug/_arbeit/ZOMBASTION/src/core/layout.js
   var W = 540;
@@ -1357,7 +1396,7 @@
   }
 
   // PLAYABLES-ABGABE/_werkzeug/_arbeit/ZOMBASTION/src/meta/save.js
-  var SAVE_VERSION = 3;
+  var SAVE_VERSION = 4;
   var CONTROL_MODES = [
     "tap",
     "sling",
@@ -1408,7 +1447,8 @@
         bossFlawless: 0
       },
       counters: {
-        nights: 0
+        nights: 0,
+        sinceAd: 0
       },
       // since v3: rewards (phase 2)
       profile: {
@@ -1433,12 +1473,28 @@
       seen: {
         wardrobe: false,
         tasks: false,
-        trophies: false
+        trophies: false,
+        modes: false
+      },
+      // since v4: modes (phase 3), records only on this device / in this save
+      records: {
+        daily: {
+          day: "",
+          best: 0,
+          attempts: 0,
+          rivals: {},
+          beaten: {}
+        },
+        dailyBest: 0,
+        dailyDays: 0,
+        endless: 0
       }
     };
   }
   var isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
   var MIGRATIONS = {
+    // v3 → v4 (phase 3): records of the new modes start empty, nothing to convert.
+    3: (data) => data,
     // v1 → v2 (02.12.2026): tapping becomes the default control; the old "anywhere"
     // (pull and release anywhere) is now called "sling" and stays available.
     // v2 → v3 (phase 2): rewards arrive. Nights already survived count as bronze medals
@@ -1512,7 +1568,7 @@
     if (typeof str.isWellFormed === "function" && !str.isWellFormed()) throw new Error("save not well-formed");
     return str;
   }
-  function recordNight(save, night, won, stats) {
+  function addNightStats(save, stats) {
     const st = save.stats;
     st.kills += stats.kills;
     st.heads += stats.heads;
@@ -1521,10 +1577,50 @@
     st.specials += stats.specials || 0;
     st.bestCombo = Math.max(st.bestCombo, stats.bestCombo || 0);
     st.playTime += stats.time || 0;
+  }
+  function recordDaily(save, day, score, rivals) {
+    const rec = save.records;
+    if (rec.daily.day !== day) rec.daily = {
+      day,
+      best: 0,
+      attempts: 0,
+      rivals: {},
+      beaten: {}
+    };
+    const d = rec.daily;
+    if (d.attempts === 0) rec.dailyDays++;
+    d.rivals = {
+      ...rivals
+    };
+    d.attempts++;
+    const newBest = score > d.best;
+    if (newBest) d.best = score;
+    rec.dailyBest = Math.max(rec.dailyBest, score);
+    const beaten = Object.keys(rivals).filter((id) => score > rivals[id] && !d.beaten[id]);
+    for (const id of beaten) d.beaten[id] = true;
+    return {
+      newBest,
+      best: d.best,
+      attempts: d.attempts,
+      beaten
+    };
+  }
+  function recordEndless(save, survived) {
+    const newBest = survived > save.records.endless;
+    if (newBest) save.records.endless = survived;
+    return {
+      newBest,
+      best: save.records.endless
+    };
+  }
+  function recordNight(save, night, won, stats) {
+    const st = save.stats;
+    addNightStats(save, stats);
     let newBest = false;
     if (won) {
       st.nights++;
       save.counters.nights++;
+      save.counters.sinceAd++;
       if (night % 5 === 0) st.bosses++;
       if (night > save.siege.best) {
         save.siege.best = night;
@@ -1816,7 +1912,43 @@
     "skin.t_pink": "Pink",
     "skin.t_violet": "Violett",
     "skin.t_white": "Blitz",
-    "skin.t_rainbow": "Regenbogen"
+    "skin.t_rainbow": "Regenbogen",
+    // phase 3: modes
+    "menu.modes": "Modi",
+    "modes.title": "MODI",
+    "mode.play": "LOS",
+    "mode.locked": "ab Nacht 3",
+    "mode.siege": "Belagerung",
+    "mode.siege.d": "Deine Burg, Nacht f\xFCr Nacht.",
+    "mode.daily": "Tagesnacht",
+    "mode.daily.d": "Heute f\xFCr alle gleich: Burg, Startgeld, Zombies. Sammle Punkte und schlage drei Rivalen.",
+    "mode.endless": "Endlos-Sturm",
+    "mode.endless.d": "N\xE4chte am St\xFCck mit kurzen Bau-Pausen, bis das Tor f\xE4llt.",
+    "mode.round": "Sturm {n}",
+    "mode.break": "STURM {n} STARTEN \xB7 {s}",
+    "rival.pebble": "Sir Kiesel",
+    "rival.mortar": "Lady M\xF6rtel",
+    "rival.rust": "Hauptmann Rost",
+    "rival.you": "Du",
+    "rival.passed": "{name} \xFCberholt!",
+    "rival.prize": "+{n} Baugeld f\xFCr besiegte Rivalen",
+    "daily.points": "{n} Punkte",
+    "daily.best": "BESTWERT HEUTE!",
+    "daily.today": "Heute: {n} Punkte",
+    "daily.open": "Heute noch offen",
+    "endless.over": "STURM VORBEI",
+    "endless.result": "{n} N\xE4chte am St\xFCck",
+    "endless.best": "Rekord: {n} N\xE4chte",
+    "endless.result1": "1 Nacht \xFCberstanden",
+    "endless.best1": "Rekord: 1 Nacht",
+    // phase 4: ads
+    "ad.badge": "Werbung",
+    "ad.repair": "TOR REPARIEREN",
+    "ad.repairText": "Mit halbem Tor weiterk\xE4mpfen?",
+    "ad.no": "OHNE WERBUNG WEITER",
+    "ad.repaired": "TOR REPARIERT!",
+    "ad.double": "Beute \xD72",
+    "ad.doubled": "+{n} dazu!"
   };
 
   // PLAYABLES-ABGABE/_werkzeug/_arbeit/ZOMBASTION/src/i18n/en.js
@@ -2021,7 +2153,43 @@
     "skin.t_pink": "Pink",
     "skin.t_violet": "Violet",
     "skin.t_white": "Flash",
-    "skin.t_rainbow": "Rainbow"
+    "skin.t_rainbow": "Rainbow",
+    // phase 3: modes
+    "menu.modes": "Modes",
+    "modes.title": "MODES",
+    "mode.play": "GO",
+    "mode.locked": "from night 3",
+    "mode.siege": "Siege",
+    "mode.siege.d": "Your castle, night after night.",
+    "mode.daily": "Daily night",
+    "mode.daily.d": "The same for everyone today: castle, coins, zombies. Score points and beat three rivals.",
+    "mode.endless": "Endless storm",
+    "mode.endless.d": "Nights in a row with short building breaks, until the gate falls.",
+    "mode.round": "Storm {n}",
+    "mode.break": "START STORM {n} \xB7 {s}",
+    "rival.pebble": "Sir Pebble",
+    "rival.mortar": "Lady Mortar",
+    "rival.rust": "Captain Rust",
+    "rival.you": "You",
+    "rival.passed": "Passed {name}!",
+    "rival.prize": "+{n} building money for beaten rivals",
+    "daily.points": "{n} points",
+    "daily.best": "BEST TODAY!",
+    "daily.today": "Today: {n} points",
+    "daily.open": "Not played today",
+    "endless.over": "STORM OVER",
+    "endless.result": "{n} nights in a row",
+    "endless.best": "Record: {n} nights",
+    "endless.result1": "1 night survived",
+    "endless.best1": "Record: 1 night",
+    // phase 4: ads
+    "ad.badge": "Ad",
+    "ad.repair": "REPAIR THE GATE",
+    "ad.repairText": "Fight on with half the gate?",
+    "ad.no": "GO ON WITHOUT AD",
+    "ad.repaired": "GATE REPAIRED!",
+    "ad.double": "Loot \xD72",
+    "ad.doubled": "+{n} more!"
   };
 
   // PLAYABLES-ABGABE/_werkzeug/_arbeit/ZOMBASTION/src/i18n/i18n.js
@@ -6646,6 +6814,58 @@
       builds: 1
     });
   }
+  function applyMode(save, r, coins = 0) {
+    const before = levelOf(save.profile.xp);
+    const xp = xpForNight(r.night, r.won, r.stats, 0);
+    const unlocked = [
+      ...addXp(save, xp).unlocked
+    ];
+    ensureMissions(save);
+    const missions = advanceMissions(save, nightCounts({
+      ...r,
+      medal: 0
+    }));
+    const achievements = checkAchievements(save);
+    let extra = 0;
+    for (const x of [
+      ...missions,
+      ...achievements
+    ]) {
+      extra += x.xp;
+      unlocked.push(...addXp(save, x.xp).unlocked);
+    }
+    save.siege.coins += coins;
+    return {
+      medal: null,
+      xp: xp + extra,
+      missions,
+      achievements,
+      unlocked,
+      chest: false,
+      levelBefore: before,
+      levelAfter: levelOf(save.profile.xp)
+    };
+  }
+  function mergeRewards(a, b) {
+    if (!a) return b;
+    return {
+      ...b,
+      levelBefore: a.levelBefore,
+      xp: a.xp + b.xp,
+      missions: [
+        ...a.missions,
+        ...b.missions
+      ],
+      achievements: [
+        ...a.achievements,
+        ...b.achievements
+      ],
+      unlocked: [
+        ...a.unlocked,
+        ...b.unlocked
+      ]
+    };
+  }
 
   // PLAYABLES-ABGABE/_werkzeug/_arbeit/ZOMBASTION/src/ui/meta-screens.js
   function skinName(id) {
@@ -6770,6 +6990,50 @@
       document.querySelector("#app").appendChild(el);
       setTimeout(() => el.classList.add("open"), 40);
       return prev;
+    };
+    screens.rivalTable = (rivals, own, coins = 0) => {
+      const rows = RIVALS.map((r) => ({
+        name: t("rival." + r.id),
+        s: rivals[r.id],
+        coins: r.coins
+      }));
+      if (own > 0) rows.push({
+        name: t("rival.you"),
+        s: own,
+        me: true
+      });
+      rows.sort((a, b) => b.s - a.s);
+      return `<div class="rivals">${rows.map((x) => `<div class="rival ${x.me ? "me" : own > x.s ? "beaten" : ""}"><span>${x.name}</span><b>${x.s}</b></div>`).join("")}
+      ${coins ? `<div class="rival-prize">${ICONS.coin} ${t("rival.prize", {
+        n: coins
+      })}</div>` : ""}</div>`;
+    };
+    screens.modes = () => {
+      const s = save(), open = cb.modesOpen(), today = cb.today();
+      const rec = s.records.daily.day === today ? s.records.daily : null;
+      const card = (mode, best, body = "") => `<div class="mode-card ${mode}"><h3>${t("mode." + mode)}</h3><p>${t("mode." + mode + ".d")}</p>${body}
+      <div class="mode-foot"><small>${best}</small><button class="btn small go" data-mode="${mode}" ${mode !== "siege" && !open ? "disabled" : ""}>${mode !== "siege" && !open ? t("mode.locked") : t("mode.play")}</button></div></div>`;
+      const el = show("modes", `
+      <h2 class="mid">${t("modes.title")}</h2>
+      <div class="mode-list">
+        ${card("siege", t("title.best", {
+        n: s.siege.best
+      }))}
+        ${card("daily", rec && rec.best ? t("daily.today", {
+        n: rec.best
+      }) : t("daily.open"), open ? '<div class="rival-slot">\u2026</div>' : "")}
+        ${card("endless", t(s.records.endless === 1 ? "endless.best1" : "endless.best", {
+        n: s.records.endless
+      }))}
+      </div>
+      <button class="btn primary back primary-action">${t("back")}</button>`);
+      el.querySelector(".back").addEventListener("click", () => cb.onMenu());
+      el.querySelectorAll(".go").forEach((b) => b.addEventListener("click", () => b.dataset.mode === "siege" ? cb.onPlay() : cb.onMode(b.dataset.mode)));
+      if (open) setTimeout(() => {
+        const slot = el.querySelector(".rival-slot");
+        if (slot && slot.isConnected) slot.innerHTML = screens.rivalTable(cb.dailyData().rivals, rec ? rec.best : 0);
+      }, 60);
+      cb.markSeen("modes");
     };
     screens.tasks = () => {
       const s = save();
@@ -6908,6 +7172,7 @@
           n: info.night
         })} \xB7 ${t("title.era." + info.era)}</small></button>
         <div class="menu-row">
+          <button class="mbtn modes-btn" data-go="modes">${t("menu.modes")}${dot("modes")}</button>
           <button class="mbtn" data-go="wardrobe">${t("menu.wardrobe")}${dot("wardrobe")}</button>
           <button class="mbtn" data-go="tasks">${t("menu.tasks")}${dot("tasks")}</button>
           <button class="mbtn" data-go="trophies">${t("menu.trophies")}${dot("trophies")}</button>
@@ -7002,9 +7267,20 @@
           <div class="stat"><b>${r.heads}</b><small>${t("morning.heads")}</small></div>
         </div>
         ${r.rewards ? screens.rewardBlock(r.rewards) : ""}
+        ${cb.canDouble?.() ? `<button class="btn double"><span class="ad-badge">${t("ad.badge")}</span>${t("ad.double")}</button>` : ""}
         <button class="btn again next primary-action">${t("morning.next")}</button>`, "win");
         if (r.rewards) screens.animateRewards(el, r.rewards);
         el.querySelector(".next").addEventListener("click", () => cb.onToDay());
+        const dbl = el.querySelector(".double");
+        dbl?.addEventListener("click", async () => {
+          dbl.disabled = true;
+          if (await cb.onDouble()) {
+            dbl.textContent = t("ad.doubled", {
+              n: total
+            });
+            el.querySelector(".count").textContent = 2 * total;
+          } else dbl.disabled = false;
+        });
         const total = r.loot + r.bonus;
         const c = el.querySelector(".count");
         const t0 = performance.now();
@@ -7021,6 +7297,23 @@
           if (u < 1) requestAnimationFrame(step);
         };
         requestAnimationFrame(step);
+      },
+      // the gate fell: repair it with a rewarded ad, or go on without one (both equally big)
+      repairOffer(o) {
+        const el = show("over offer", `
+        <div class="over-title">${t("over.title")}</div>
+        <div class="over-sub">${t("ad.repairText", {
+          n: o.percent
+        })}</div>
+        <button class="btn offer-btn watch"><span class="ad-badge">${t("ad.badge")}</span>${t("ad.repair")}</button>
+        <button class="btn offer-btn no">${t("ad.no")}</button>`, "lose");
+        el.querySelector(".watch").addEventListener("click", () => {
+          el.querySelectorAll("button").forEach((b) => {
+            b.disabled = true;
+          });
+          cb.onRepair();
+        });
+        el.querySelector(".no").addEventListener("click", () => cb.onDeclineRepair());
       },
       // r: { night, tip, kills, gate }
       over(r) {
@@ -7039,6 +7332,38 @@
         <div class="row"><button class="btn small today">${t("over.day")}</button><button class="btn small menu">${t("over.menu")}</button></div>`, "lose");
         el.querySelector(".retry").addEventListener("click", () => cb.onAgain());
         el.querySelector(".today").addEventListener("click", () => cb.onToDay());
+        el.querySelector(".menu").addEventListener("click", () => cb.onMenu());
+        if (r.rewards) screens.animateRewards(el, r.rewards);
+      },
+      // end of a daily night or an endless storm
+      modeOver(r) {
+        const daily = r.mode === "daily";
+        const sub = daily ? t("daily.points", {
+          n: r.score
+        }) + (r.newBest ? ` \xB7 <b class="rec">${t("daily.best")}</b>` : ` \xB7 ${t("daily.today", {
+          n: r.best
+        })}`) : t(r.survived === 1 ? "endless.result1" : "endless.result", {
+          n: r.survived
+        }) + (r.newBest ? ` \xB7 <b class="rec">${t("morning.record")}</b>` : ` \xB7 ${t(r.best === 1 ? "endless.best1" : "endless.best", {
+          n: r.best
+        })}`);
+        const el = show("over", `
+        <div class="over-title">${daily ? t(r.won ? "morning.title" : "over.title") : t("endless.over")}</div>
+        <div class="over-sub">${sub}</div>
+        ${daily ? screens.rivalTable(r.rivals, r.score, r.coins) : ""}
+        <div class="over-stats">
+          <div class="stat"><b>${r.kills}</b><small>${t("morning.kills")}</small></div>
+          <div class="stat"><b>${r.heads}</b><small>${t("morning.heads")}</small></div>
+          ${daily ? `<div class="stat"><b>${Math.round(r.gate * 100)}%</b><small>${t("morning.gate")}</small></div>` : ""}
+        </div>
+        ${r.rewards ? screens.rewardBlock(r.rewards) : ""}
+        <button class="btn again retry primary-action">${t("over.again")}</button>
+        <div class="row"><button class="btn small to-modes">${t("menu.modes")}</button><button class="btn small menu">${t("over.menu")}</button></div>`, r.won || r.survived > 0 ? "win" : "lose");
+        el.querySelector(".retry").addEventListener("click", () => cb.onAgain());
+        el.querySelector(".to-modes").addEventListener("click", () => {
+          cb.onMenu();
+          screens.modes();
+        });
         el.querySelector(".menu").addEventListener("click", () => cb.onMenu());
         if (r.rewards) screens.animateRewards(el, r.rewards);
       },
@@ -7065,6 +7390,7 @@
       <div class="gatebar" aria-label="gate"><span class="gate-ico">${ICONS.gate}</span><div class="bar"><i></i><em></em></div></div>
       <div class="coins"><span class="coin-ico">${ICONS.coin}</span><b>0</b></div>
     </div>
+    <div class="scorebar" hidden><b>0</b><div class="track"><i></i></div></div>
     <div class="bossbar" hidden><span>BOSS</span><div class="bar"><i></i></div></div>
     <button class="special-btn" aria-label="${t("special")}"><svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle class="fill" cx="50" cy="50" r="44"/></svg><span class="ico">${ICONS.fire}</span></button>
     <div class="aim-zone" hidden><span>${ICONS.hand}</span></div>
@@ -7098,7 +7424,7 @@
     $(".start-btn").addEventListener("click", () => cb.onStartNight());
     $(".era-btn").addEventListener("click", () => cb.onEra());
     let bannerTimer = 0, toastTimer = 0, cardTimer = 0;
-    let shownCoins = -1, waveKey = "";
+    let shownCoins = -1, waveKey = "", scoreKey = "";
     const api = {
       el,
       show(v) {
@@ -7162,6 +7488,37 @@
         bb.hidden = false;
         bb.querySelector("i").style.transform = `scaleX(${Math.max(0, z.hp / z.max)})`;
       },
+      // daily night: points, a line for the own record, a mark per rival. null = hidden
+      setScore(o) {
+        const sb = $(".scorebar");
+        sb.hidden = !o;
+        if (!o) {
+          scoreKey = "";
+          return;
+        }
+        const top = Math.max(o.record || 0, ...Object.values(o.rivals)) * 1.12;
+        const key = `${o.record}|${Object.values(o.rivals).join()}`;
+        if (key !== scoreKey) {
+          scoreKey = key;
+          sb.querySelectorAll(".mark").forEach((m) => m.remove());
+          const mark = (v, cls, text) => {
+            const m = document.createElement("span");
+            m.className = "mark " + cls;
+            m.style.left = `${Math.min(100, 100 * v / top)}%`;
+            m.dataset.v = v;
+            m.textContent = text;
+            sb.querySelector(".track").appendChild(m);
+          };
+          RIVALS.forEach((r, i) => mark(o.rivals[r.id], i % 2 ? "rival low" : "rival", String(i + 1)));
+          if (o.record > 0) mark(o.record, "record", "");
+        }
+        sb.querySelector("b").textContent = o.score;
+        sb.querySelector(".track i").style.transform = `scaleX(${Math.min(1, o.score / top)})`;
+        sb.querySelectorAll(".mark").forEach((m) => m.classList.toggle("done", o.score > Number(m.dataset.v)));
+      },
+      dayLabel(text) {
+        $(".start-btn").textContent = text;
+      },
       setSpecial(k, ready) {
         const b = $(".special-btn");
         b.style.setProperty("--k", Math.max(0, Math.min(1, k)));
@@ -7180,7 +7537,7 @@
         return $(".special-btn").getBoundingClientRect();
       },
       day(o) {
-        $(".start-btn").textContent = t("day.start", {
+        $(".start-btn").textContent = o.label || t("day.start", {
           n: o.night
         });
         const e = $(".era-btn");
@@ -7330,9 +7687,9 @@
 
   // PLAYABLES-ABGABE/_werkzeug/_arbeit/ZOMBASTION/src/core/waves.js
   var WAVE_GAP = 5;
-  function nightPlan(n) {
+  function nightPlan(n, salt = null) {
     n = Math.max(1, Math.floor(n));
-    const rng = createRng(hashSeed("waves", n));
+    const rng = createRng(salt == null ? hashSeed("waves", n) : hashSeed("waves", n, salt));
     const lanes = openLanes(n);
     const waveCount = n === 1 ? 3 : n <= 3 ? 4 : 5;
     const spawnTime = CURVE.spawnTime(n);
@@ -7469,8 +7826,8 @@
 
   // PLAYABLES-ABGABE/_werkzeug/_arbeit/ZOMBASTION/src/core/night.js
   var WARN_TIME = 3;
-  function createNight({ night, castle, bank, seen = null, cap = MAX_ALIVE, unlosable = night === 1, events = true }) {
-    const plan = nightPlan(night);
+  function createNight({ night, castle, bank, seen = null, cap = MAX_ALIVE, unlosable = night === 1, events = true, salt = null }) {
+    const plan = nightPlan(night, salt);
     const N = {
       night,
       plan,
@@ -7639,6 +7996,7 @@
         y: 0,
         age: 0,
         flash: 0,
+        flashAt: -9,
         slowNow: 1,
         burnT: 0,
         burnDps: 0,
@@ -7691,7 +8049,10 @@
       const dealt = Math.min(amount, z.hp);
       N.stats.dmgBy[src] = (N.stats.dmgBy[src] || 0) + dealt;
       z.hp -= amount;
-      if (src !== "burn" && src !== "trap") z.flash = 0.12;
+      if (src !== "burn" && src !== "trap" && N.time - z.flashAt > 0.45) {
+        z.flash = 0.09;
+        z.flashAt = N.time;
+      }
       if (z.hp <= 0) kill(z, src);
       return "hit";
     }
@@ -8187,6 +8548,29 @@
         });
       }
     }
+    N.repairGate = (part) => {
+      if (N.state !== "lost" || N.repaired) return false;
+      N.repaired = true;
+      N.state = "run";
+      N.gate.hp = N.gate.max * part;
+      N.gate.crack = part <= 0.25 ? 3 : part <= 0.5 ? 2 : part <= 0.75 ? 1 : 0;
+      for (const z of N.zombies) {
+        const len = LANES[z.lane].len;
+        if (z.d < len * 0.6) continue;
+        z.d = len * (z.boss ? 0.7 : 0.6) - z.id % 5 * 9;
+        z.state = "walk";
+        z.engaged = null;
+        z.atk = z.rate * 0.6;
+        place(z);
+      }
+      for (const g of N.guards) {
+        g.state = "ready";
+        g.target = null;
+        g.hp = g.max;
+      }
+      emit("repaired");
+      return true;
+    };
     N.loseReason = () => {
       const byType = {};
       for (const z of N.zombies) if (z.state === "gate") byType[z.type] = (byType[z.type] || 0) + 1;
@@ -8196,6 +8580,14 @@
       if ((byType.runner || 0) >= 3) return "runner";
       return N.towers.length < 3 ? "towers" : "many";
     };
+    return N;
+  }
+  function runNight(N, player, maxTime = 600) {
+    while (N.state === "run" && N.time < maxTime) {
+      player(N, DT);
+      N.step(DT);
+      N.events.length = 0;
+    }
     return N;
   }
 
@@ -8506,16 +8898,116 @@
     if (night === TUTORIAL.guardNight && castle.guards === 0) castle.guards = 1;
   }
 
+  // PLAYABLES-ABGABE/_werkzeug/_arbeit/ZOMBASTION/src/core/modes.js
+  function nightScore(N) {
+    const won = N.state === "won";
+    const gate = won ? Math.round(SCORE.gate * Math.max(0, N.gate.hp) / N.gate.max) : 0;
+    return N.stats.score + SCORE.head * N.stats.heads + SCORE.combo * (N.hero.bestCombo || 0) + gate;
+  }
+  var liveScore = (N) => N.stats.score + SCORE.head * N.stats.heads + SCORE.combo * (N.hero.bestCombo || 0);
+  function presetCastle(n) {
+    const castle = defaultCastle();
+    const bank = {
+      coins: 0
+    };
+    for (let k = 1; k < n; k++) {
+      bank.coins += typicalLoot(k) + CURVE.morningBonus(k);
+      standardBuild(castle, bank, {
+        night: k + 1,
+        best: k
+      });
+      castle.city = k;
+    }
+    if (castle.guards === 0 && n >= 2) castle.guards = 1;
+    return {
+      castle,
+      coins: bank.coins
+    };
+  }
+  function typicalLoot(n) {
+    const base = n <= 14 ? 12 + 23 * n : 334 + 13.5 * (n - 14);
+    return Math.round(base * (n % 5 === 0 ? 1.9 : 1));
+  }
+  var utcDay = (d = /* @__PURE__ */ new Date()) => d.toISOString().slice(0, 10);
+  function dailyInfo(day = utcDay()) {
+    const rng = createRng(hashSeed("zombastion-daily", day));
+    let night = DAILY.nightFrom + rng.int(0, DAILY.nightSpan);
+    if (night % 5 === 0) night++;
+    const pre = presetCastle(night);
+    return {
+      day,
+      night,
+      castle: pre.castle,
+      coins: DAILY.startCoins,
+      seed: hashSeed("daily-bot", day)
+    };
+  }
+  function rivalScores(info) {
+    const scores = [];
+    for (const r of RIVALS) {
+      const castle = JSON.parse(JSON.stringify(info.castle));
+      const bank = {
+        coins: info.coins
+      };
+      const N = createNight({
+        night: info.night,
+        castle,
+        bank,
+        salt: info.day,
+        events: false,
+        unlosable: false
+      });
+      runNight(N, createBotPlayer(SKILL[r.skill], info.seed));
+      scores.push(nightScore(N));
+    }
+    scores.sort((a, b) => a - b);
+    return Object.fromEntries(RIVALS.map((r, i) => [
+      r.id,
+      scores[i]
+    ]));
+  }
+  function endlessStart() {
+    const pre = presetCastle(ENDLESS.castleNight);
+    return {
+      castle: pre.castle,
+      coins: ENDLESS.startCoins,
+      round: 1,
+      night: ENDLESS.nightAt(1),
+      best: ENDLESS.nightAt(1) - 1,
+      survived: 0
+    };
+  }
+  function endlessNext(run) {
+    run.coins += CURVE.morningBonus(run.night);
+    run.survived++;
+    run.best = run.night;
+    run.round++;
+    run.night = ENDLESS.nightAt(run.round);
+  }
+
+  // PLAYABLES-ABGABE/_werkzeug/_arbeit/ZOMBASTION/src/meta/ads.js
+  var createAdState = () => ({
+    busy: false,
+    playTime: 0,
+    rewarded: false,
+    doubled: false
+  });
+  var adsAvailable = (platform) => !!platform && platform.name !== "standalone";
+  function mayInterstitial(st, night, sinceAd) {
+    return !st.busy && !st.rewarded && night >= ADS.firstNight && sinceAd >= ADS.every && st.playTime >= ADS.firstSeconds;
+  }
+
   // PLAYABLES-ABGABE/_werkzeug/_arbeit/ZOMBASTION/src/game.js
+  var MODES_FROM = 3;
   function createGame(d) {
     const { platform, store, audio, music, sfx, renderer, particles, screens, hud, menu } = d;
-    const S = () => store.data.siege;
+    const S = () => g.run || store.data.siege;
     const bank = {
       get coins() {
-        return store.data.siege.coins;
+        return S().coins;
       },
       set coins(v) {
-        store.data.siege.coins = v;
+        S().coins = v;
       }
     };
     const g = {
@@ -8524,6 +9016,9 @@
       sdkPaused: false,
       autopilot: !!d.autopilot,
       N: null,
+      mode: "siege",
+      run: null,
+      breakLeft: 0,
       t: 0,
       acc: 0,
       light: 0,
@@ -8590,6 +9085,9 @@
     g.showTitle = () => {
       g.state = "title";
       g.N = null;
+      g.mode = "siege";
+      g.run = null;
+      hud.setScore(null);
       g.paused = false;
       g.lightTo = 0;
       menu?.close();
@@ -8612,26 +9110,75 @@
         news: {
           wardrobe: !s.seen.wardrobe,
           tasks: !s.seen.tasks || s.chest.pending > 0,
-          trophies: !s.seen.trophies
+          trophies: !s.seen.trophies,
+          modes: !s.seen.modes && g.modesOpen()
         }
       };
     }
     g.titleInfo = titleInfo;
     g.play = () => {
+      g.mode = "siege";
+      g.run = null;
       screens.hide();
       startNight(true);
     };
+    g.modesOpen = () => store.data.siege.best >= MODES_FROM;
+    let daily = null;
+    g.dailyData = () => {
+      const day = utcDay();
+      if (!daily || daily.day !== day) {
+        daily = dailyInfo(day);
+        const rec = store.data.records.daily;
+        daily.rivals = rec.day === day && RIVALS.every((r) => rec.rivals[r.id] > 0) ? rec.rivals : rivalScores(daily);
+      }
+      return daily;
+    };
+    g.playMode = (mode) => {
+      if (!g.modesOpen()) return;
+      g.mode = mode;
+      newRun();
+      screens.hide();
+      startNight(true);
+    };
+    function newRun() {
+      if (g.mode === "daily") {
+        const info = g.dailyData();
+        g.run = {
+          castle: JSON.parse(JSON.stringify(info.castle)),
+          coins: info.coins,
+          night: info.night,
+          best: info.night - 1,
+          day: info.day,
+          passed: {}
+        };
+      } else if (g.mode === "endless") g.run = {
+        ...endlessStart(),
+        rewards: null
+      };
+      else g.run = null;
+    }
+    function nightLabel() {
+      if (g.mode === "daily") return t("mode.daily");
+      if (g.mode === "endless") return t("mode.round", {
+        n: g.run.round
+      });
+      return t("hud.night", {
+        n: S().night
+      });
+    }
     function startNight(withDusk) {
       const n = S().night;
       const castle = S().castle;
       const before = castle.guards;
-      tutorialSetup(castle, n);
+      if (g.mode === "siege") tutorialSetup(castle, n);
       const freeGuard = before === 0 && castle.guards > 0;
       g.N = createNight({
         night: n,
         castle,
         bank,
-        seen: tut().seen
+        seen: tut().seen,
+        unlosable: g.mode === "siege" && n === 1,
+        salt: g.mode === "daily" ? g.run.day : null
       });
       g.inFlight = 0;
       g.gate = {
@@ -8654,14 +9201,19 @@
       screens.hide();
       hud.show(true);
       hud.mode("night");
-      hud.setNight(t("hud.night", {
-        n
-      }));
+      hud.setNight(nightLabel());
+      hud.setGate(1);
+      if (g.mode === "daily") hud.setScore({
+        score: 0,
+        record: dailyBest(),
+        rivals: g.dailyData().rivals
+      });
+      else hud.setScore(null);
       hud.setBoss(null);
       applyControls();
       g.bot = g.autopilot ? createBotPlayer(SKILL.standard, n) : null;
       g.newLanes = [];
-      const prevLanes = n > 1 ? openLanes(n - 1) : [];
+      const prevLanes = g.mode !== "siege" ? openLanes(n) : n > 1 ? openLanes(n - 1) : [];
       for (const l of openLanes(n)) if (!prevLanes.includes(l) && n > 1) g.newLanes.push(l);
       g.newLaneUntil = g.t + 4;
       music.setScene("night", castle.era);
@@ -8670,9 +9222,9 @@
         g.state = "dusk";
         g.timer = 1.1;
         g.lightTo = 1;
-        hud.banner(t("banner.night", {
+        hud.banner(g.mode === "siege" ? t("banner.night", {
           n
-        }), "night");
+        }) : nightLabel().toUpperCase(), "night");
         sfx.horn();
       } else {
         g.state = "night";
@@ -8691,18 +9243,92 @@
       store.save();
     }
     g.restart = () => {
+      if (ads.busy) return;
       if (g.state !== "night" && g.state !== "over" && g.state !== "fall" && g.state !== "dusk") return;
       g.paused = false;
       audio.setPaused(false);
+      if (g.mode !== "siege") newRun();
       startNight(false);
+    };
+    const dailyBest = () => store.data.records.daily.day === utcDay() ? store.data.records.daily.best : 0;
+    const ads = g.ads = createAdState();
+    async function runAd(show) {
+      ads.busy = true;
+      audio.setPaused(true);
+      try {
+        return await show();
+      } catch {
+        return false;
+      } finally {
+        ads.busy = false;
+        audio.setPaused(g.sdkPaused || g.paused);
+      }
+    }
+    g.canDouble = () => adsAvailable(platform) && !ads.doubled && g.state === "morning" && g.mode === "siege";
+    g.doubleLoot = async () => {
+      if (ads.busy || !g.canDouble()) return false;
+      const extra = g.result.loot + g.result.bonus;
+      // TODO SDK: Werbung: Rewarded nur nach freiwilligem Klick (ytgame.ads)
+      if (!await runAd(() => platform.showRewarded("double_loot"))) return false;
+      ads.doubled = ads.rewarded = true;
+      store.data.siege.coins += extra;
+      store.flush();
+      return true;
+    };
+    g.repairGate = async () => {
+      if (ads.busy || g.state !== "offer") return;
+      const N = g.N;
+      // TODO SDK: Werbung: Rewarded nur nach freiwilligem Klick (ytgame.ads)
+      const earned = await runAd(() => platform.showRewarded("repair_gate"));
+      if (g.N !== N || g.state !== "offer") return;
+      if (!earned || !N.repairGate(ADS.repairGate)) {
+        finishLoss();
+        return;
+      }
+      ads.rewarded = true;
+      g.state = "night";
+      g.acc = 0;
+      g.gate = {
+        crack: N.gate.crack,
+        shake: 0,
+        broken: false
+      };
+      g.hero.pose = "aim";
+      screens.hide();
+      hud.mode("night");
+      hud.setGate(N.gate.hp / N.gate.max);
+      hud.banner(t("ad.repaired"), "sun");
+      applyControls();
+      music.setScene("night", S().castle.era);
+      sfx.build();
+      particles.dust(GATE.x, GATE.y, "rgba(230,210,170,0.8)", 16, 1.4);
+    };
+    g.declineRepair = () => {
+      if (g.state === "offer" && !ads.busy) finishLoss();
     };
     g.next = () => g.toDay();
     g.toDay = () => {
+      if (ads.busy) return;
+      const c = store.data.counters;
+      if (g.state === "morning" && g.mode === "siege" && adsAvailable(platform) && mayInterstitial(ads, g.result.night, c.sinceAd)) {
+        c.sinceAd = 0;
+        store.save();
+        // TODO SDK: Werbung: Interstitial nur zwischen zwei Runden (ytgame.ads)
+        return runAd(() => platform.showInterstitial()).then(enterDay);
+      }
+      enterDay();
+    };
+    function enterDay() {
       g.handFor = null;
       hud.hand(null);
       lastHand = "";
+      if (g.mode === "daily") {
+        g.showTitle();
+        return;
+      }
       g.state = "day";
       g.N = null;
+      g.breakLeft = g.mode === "endless" ? g.breakLeft > 0 ? g.breakLeft : ENDLESS.breakTime : 0;
       g.paused = false;
       g.lightTo = 0;
       g.rays = 0;
@@ -8721,12 +9347,13 @@
       };
       applyControls();
       music.setScene("day", S().castle.era);
+      ads.rewarded = false;
       g.glowTraps = [];
-      if (S().night >= TUTORIAL.trapNight && !tut().trap && S().castle.traps.every((l) => l === 0)) g.glowTraps = [
+      if (g.mode === "siege" && S().night >= TUTORIAL.trapNight && !tut().trap && S().castle.traps.every((l) => l === 0)) g.glowTraps = [
         TUTORIAL.trap
       ];
       refreshDay();
-    };
+    }
     function refreshDay() {
       const next = S().castle.era + 1;
       let era = null;
@@ -8744,15 +9371,22 @@
       hud.day({
         night: S().night,
         era,
-        hint: S().best < 3
+        hint: S().best < 3,
+        label: g.mode === "endless" ? breakLabel() : null
       });
     }
+    const breakLabel = () => t("mode.break", {
+      n: S().round,
+      s: Math.max(0, Math.ceil(g.breakLeft))
+    });
     g.startNight = () => {
       if (g.state !== "day") return;
+      g.breakLeft = 0;
       menu?.close();
       startNight(true);
     };
     g.toMenu = () => {
+      if (ads.busy) return;
       if (g.N && g.state === "night") {
       }
       audio.setPaused(false);
@@ -8776,6 +9410,10 @@
       hud.mode("cinema");
       hud.banner(t("banner.sunrise"), "sun");
       music.fanfare();
+      if (g.mode !== "siege") {
+        modeNight(true);
+        return;
+      }
       const bonus = CURVE.morningBonus(n);
       bank.coins += bonus;
       const { newBest } = recordNight(store.data, n, true, {
@@ -8797,12 +9435,13 @@
         night: n,
         won: true,
         stats: N.stats,
-        gateFrac: N.gate.hp / N.gate.max,
+        gateFrac: N.repaired ? 0 : N.gate.hp / N.gate.max,
         gateDamage: N.stats.gateDamage,
         bestCombo: N.hero.bestCombo,
         bossNight: n % 5 === 0
       });
       rewardToasts(g.result.rewards);
+      ads.doubled = false;
       // TODO SDK: Spielstand senden: Bestwert an YouTube (sendScore)
       if (newBest) platform.sendScore(S().best);
       store.flush();
@@ -8823,6 +9462,10 @@
       music.setScene("over", S().castle.era);
       particles.chips(GATE.x, GATE.y, 20, "#8a5526", 18);
       particles.dust(GATE.x, GATE.y, "rgba(200,180,150,0.7)", 16, 1.6);
+      if (g.mode !== "siege") modeNight(false);
+    }
+    function finishLoss() {
+      const N = g.N;
       const reason = N.loseReason();
       const nextEra = S().castle.era + 1;
       const tip = nextEra < ERA_UNLOCK.length && S().best >= ERA_UNLOCK[nextEra] ? "tip.era" : "tip." + reason;
@@ -8846,6 +9489,68 @@
       });
       rewardToasts(g.result.rewards);
       store.flush();
+      g.state = "over";
+      hud.mode("cinema");
+      screens.over(g.result);
+      if (g.autopilot) setTimeout(() => {
+        if (g.state === "over") g.restart();
+      }, 600);
+    }
+    function modeNight(won) {
+      const N = g.N;
+      const full = {
+        ...N.stats,
+        bestCombo: N.hero.bestCombo,
+        time: N.time
+      };
+      const r = {
+        night: N.night,
+        won,
+        stats: N.stats,
+        bestCombo: N.hero.bestCombo
+      };
+      addNightStats(store.data, full);
+      if (g.mode === "daily") {
+        const score = nightScore(N), rivals = g.dailyData().rivals;
+        const rec = recordDaily(store.data, g.run.day, score, rivals);
+        const coins = RIVALS.filter((x) => rec.beaten.includes(x.id)).reduce((a, x) => a + x.coins, 0);
+        const rewards = applyMode(store.data, r, coins);
+        g.result = {
+          mode: "daily",
+          won,
+          score,
+          rivals,
+          ...rec,
+          coins,
+          gate: Math.max(0, N.gate.hp) / N.gate.max,
+          kills: N.stats.kills,
+          heads: N.stats.heads,
+          rewards
+        };
+        hud.setScore({
+          score,
+          record: rec.best,
+          rivals
+        });
+      } else {
+        g.run.rewards = mergeRewards(g.run.rewards, applyMode(store.data, r));
+        if (won) {
+          endlessNext(g.run);
+          g.run.castle.city++;
+        } else {
+          const rec = recordEndless(store.data, g.run.survived);
+          g.result = {
+            mode: "endless",
+            won: false,
+            survived: g.run.survived,
+            ...rec,
+            kills: N.stats.kills,
+            heads: N.stats.heads,
+            rewards: g.run.rewards
+          };
+        }
+      }
+      store.flush();
     }
     function rewardToasts(r) {
       let delay = 2600;
@@ -8862,6 +9567,7 @@
         night: S().night,
         best: S().best
       };
+      if (g.mode !== "siege") return c;
       if (g.tutPrice != null && !S().castle.plots[TUTORIAL.plot]) c.tutorialPrice = g.tutPrice;
       if (S().night >= TUTORIAL.trapNight && !tut().trap && S().castle.traps.every((l) => l === 0)) c.trapPrice = TUTORIAL.trapPrice;
       return c;
@@ -9229,7 +9935,7 @@
     };
     g.togglePause = () => {
       if (g.state === "title" || g.state === "boot") return;
-      if (g.state === "over" || g.state === "morning") return;
+      if (g.state === "over" || g.state === "morning" || g.state === "offer") return;
       g.paused ? g.resume() : pause();
     };
     function pause() {
@@ -9251,6 +9957,7 @@
     g.sdkPause = () => {
       g.sdkPaused = true;
       audio.setPaused(true);
+      store.flush();
       if (!g.paused && (g.state === "night" || g.state === "dusk")) pause();
     };
     g.sdkResume = () => {
@@ -9459,6 +10166,7 @@
     g.advance = (dt) => {
       g.t += dt;
       if (g.sdkPaused || g.paused) return;
+      if (g.state === "night") ads.playTime += dt;
       g.hero.t += dt;
       const scale = g.t < g.slow.until ? g.slow.scale : 1;
       g.light += Math.sign(g.lightTo - g.light) * Math.min(Math.abs(g.lightTo - g.light), dt / (g.state === "dawn" ? 2.2 : 1));
@@ -9502,6 +10210,7 @@
           hud.setSpecial(N.hero.charge / N.hero.need, N.specialReady());
           const boss = N.zombies.find((z) => z.boss);
           if (boss) hud.setBoss(boss);
+          if (g.mode === "daily") dailyScore(N);
           if (N.state === "won") onWon();
           else if (N.state === "lost") onLost();
           break;
@@ -9509,6 +10218,12 @@
         case "dawn":
           g.timer -= dt;
           g.rays = Math.min(1, g.rays + dt / 2.4);
+          if (g.timer <= 0 && g.mode !== "siege") {
+            g.rays = 0;
+            if (g.mode === "endless") g.toDay();
+            else endMode();
+            break;
+          }
           if (g.timer <= 0) {
             g.state = "morning";
             g.rays = 0;
@@ -9544,16 +10259,30 @@
           break;
         case "fall":
           g.timer -= dt;
+          if (g.timer <= 0 && g.mode !== "siege") {
+            endMode();
+            break;
+          }
           if (g.timer <= 0) {
-            g.state = "over";
-            hud.mode("cinema");
-            screens.over(g.result);
-            if (g.autopilot) setTimeout(() => {
-              if (g.state === "over") g.restart();
-            }, 600);
+            if (adsAvailable(platform) && !g.N.repaired && !g.autopilot) {
+              g.state = "offer";
+              hud.mode("cinema");
+              screens.repairOffer({
+                percent: Math.round(ADS.repairGate * 100)
+              });
+            } else finishLoss();
           }
           break;
         case "day":
+          if (g.mode === "endless" && !g.autopilot) {
+            const sec = Math.ceil(g.breakLeft);
+            g.breakLeft -= dt;
+            if (g.breakLeft <= 0) {
+              g.startNight();
+              break;
+            }
+            if (Math.ceil(g.breakLeft) !== sec) hud.dayLabel(breakLabel());
+          }
           if (g.autopilot) {
             g.botDayT += dt;
             if (g.botDayT > 0.6) {
@@ -9597,6 +10326,36 @@
       if (g.state !== "era" && g.state !== "title") g.displayEra = S().castle.era;
       if (g.state === "night" || g.state === "day" || g.state === "dusk" || g.state === "era") hud.setCoins(Math.max(0, Math.round(bank.coins - g.inFlight)));
     };
+    function endMode() {
+      g.state = "over";
+      hud.mode("cinema");
+      screens.modeOver(g.result);
+      if (g.autopilot) setTimeout(() => {
+        if (g.state === "over") g.restart();
+      }, 600);
+    }
+    function dailyScore(N) {
+      const s = liveScore(N), rivals = g.dailyData().rivals, rec = dailyBest();
+      hud.setScore({
+        score: s,
+        record: rec,
+        rivals
+      });
+      for (const r of RIVALS) {
+        if (s > rivals[r.id] && !g.run.passed[r.id]) {
+          g.run.passed[r.id] = true;
+          hud.toast(t("rival.passed", {
+            name: t("rival." + r.id)
+          }));
+          sfx.bell();
+        }
+      }
+      if (rec > 0 && s > rec && !g.run.passed.record) {
+        g.run.passed.record = true;
+        hud.banner(t("morning.record"), "sun");
+        sfx.bell();
+      }
+    }
     function cityPos(i) {
       return {
         x: [
@@ -9637,7 +10396,7 @@
         tt.aim = true;
         store.save();
       }
-      const wantBuild = N.night === 1 && !tt.build && !S().castle.plots[TUTORIAL.plot] && N.stats.kills >= TUTORIAL.afterKills;
+      const wantBuild = g.mode === "siege" && N.night === 1 && !tt.build && !S().castle.plots[TUTORIAL.plot] && N.stats.kills >= TUTORIAL.afterKills;
       if (wantBuild && g.tutPrice == null) g.tutPrice = Math.max(1, bank.coins);
       if (N.night === 1 && !tt.aim && !wantBuild) {
         if (settings().controls === "tap") {
@@ -9720,7 +10479,7 @@
         era,
         city: g.grow || g.state === "dawn" ? Math.max(0, castle.city - 1) : castle.city,
         castle: shownCastle,
-        night: N && (g.state === "night" || g.state === "dusk" || g.state === "fall" || g.state === "dawn") ? N : null,
+        night: N && (g.state === "night" || g.state === "dusk" || g.state === "fall" || g.state === "offer" || g.state === "dawn") ? N : null,
         hero: g.hero,
         aim: g.aim,
         gate: g.gate,
@@ -9736,7 +10495,7 @@
         warnings: N && g.state === "night" ? N.warnings() : null,
         particles,
         shake: g.shake,
-        flash: g.flash,
+        flash: d.reducedMotion ? 0 : g.flash,
         rays: g.rays,
         eraScene: g.state === "era" ? g.eraScene : 0,
         grow: g.grow
@@ -9869,7 +10628,17 @@
         store.save(0);
         screens.chest(res, after);
       },
-      onLevelUp: () => sfx.levelUp()
+      onLevelUp: () => sfx.levelUp(),
+      // phase 4: ads
+      canDouble: () => game.canDouble(),
+      onDouble: () => game.doubleLoot(),
+      onRepair: () => game.repairGate(),
+      onDeclineRepair: () => game.declineRepair(),
+      // phase 3: modes
+      modesOpen: () => game.modesOpen(),
+      dailyData: () => game.dailyData(),
+      today: () => utcDay(),
+      onMode: (mode) => game.playMode(mode)
     });
     const hud = createHud(app, {
       onPause: () => game.togglePause(),
