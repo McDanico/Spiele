@@ -48,7 +48,7 @@ Stand: 25.11.2026. Alles, was hier über YouTube steht, kommt aus der offizielle
 
 ## Teil 1 · Spiele online stellen und Links testen (JETZT)
 
-Wir nehmen **GitHub Pages**. Das ist kostenlos und der Link bleibt für immer. Du lädst einen einzigen Ordner hoch: `PLAYABLES-ABGABE/ONLINE-STELLEN`. Darin liegen eine Startseite und die drei Spiele.
+Wir nehmen **GitHub Pages**. Das ist kostenlos und der Link bleibt für immer. Du lädst einen einzigen Ordner hoch: `PLAYABLES-ABGABE/ONLINE-STELLEN`. Darin liegen eine Startseite und die fünf Spiele.
 
 **Konto und Ablage**
 
@@ -81,7 +81,18 @@ Wir nehmen **GitHub Pages**. Das ist kostenlos und der Link bleibt für immer. D
     `https://DEINNAME.github.io/spiele/`
     Statt `DEINNAME` steht dort dein GitHub-Benutzername.
 
-Die drei Spiele haben eigene Links:
+**Deine echten Links (online seit 28.11.2026, getestet):** Du hast den ganzen Ordner `PLAYABLES-ABGABE` hochgeladen. Darum liegen die Spiele im Unterordner `ONLINE-STELLEN`. Achte auf das große S in `Spiele`.
+
+| Seite | Link |
+|---|---|
+| Startseite | https://mcdanico.github.io/Spiele/ONLINE-STELLEN/ |
+| UPDRAFT | https://mcdanico.github.io/Spiele/ONLINE-STELLEN/updraft/ |
+| DRIFTLINE | https://mcdanico.github.io/Spiele/ONLINE-STELLEN/driftline/ |
+| ROLL RUN | https://mcdanico.github.io/Spiele/ONLINE-STELLEN/roll-run/ |
+| BOOMRIDGE | https://mcdanico.github.io/Spiele/ONLINE-STELLEN/boomridge/ |
+| GATEBURST | https://mcdanico.github.io/Spiele/ONLINE-STELLEN/gateburst/ |
+
+So hätte es mit nur dem Inhalt von `ONLINE-STELLEN` ausgesehen:
 
 | Spiel | Link |
 |---|---|
@@ -91,7 +102,7 @@ Die drei Spiele haben eigene Links:
 
 **Testen**
 
-20. Klick am Computer auf jedes der drei Spiele und spiel eine Runde.
+20. Klick am Computer auf jedes der fünf Spiele und spiel eine Runde.
 21. Schick dir den Link aufs Handy, zum Beispiel per Nachricht an dich selbst.
 22. Öffne den Link auf dem Handy und spiel jedes Spiel eine Runde im Hochformat.
 23. Dreh das Handy quer und spiel weiter. Das Spiel muss sich anpassen und darf nicht abstürzen.
@@ -126,21 +137,29 @@ Das Formular sagt selbst:
 31. Lies alles noch einmal durch.
 32. Klick auf **„Senden“**. Das machst du selbst.
 
-**Fertige Texte zum Einfügen** (Englisch, weil das Formular englisch ist). Nimm nur die, zu denen es auf Seite 2 ein Feld gibt.
+**Fertige Texte zum Einfügen** (Englisch, weil das Formular englisch ist). Stand 22.12.2026, fünf Spiele. Nimm nur die, zu denen es auf Seite 2 ein Feld gibt. **Lies jeden Text vorher durch: Du gibst die Angaben in deinem Namen ab.**
 
 | Wenn das Feld fragt nach … | Text zum Einfügen |
 |---|---|
-| Name / Developer / Studio | *(dein Name oder Kanalname)* |
-| YouTube-Kanal | *(Link zu deinem Kanal, z. B. `https://www.youtube.com/@…`)* |
-| Game title(s) | `UPDRAFT, DRIFTLINE, ROLL RUN` |
-| Link zum Spiel | `https://DEINNAME.github.io/spiele/` (aus Schritt 19) |
-| Genre | UPDRAFT: `Arcade, Platformer` · DRIFTLINE: `Racing, Arcade` · ROLL RUN: `Arcade, Racing` |
-| Short description | Aus `BESCHREIBUNG.txt` im Ordner des Spiels, Zeile „SHORT DESCRIPTION (English)“ |
-| Development status | `All three games are complete and fully playable. Each runs as a single HTML5 page (about 0.35 MB, no external requests, works offline). Touch, mouse and keyboard controls, all screen orientations and aspect ratios. English and German. A YouTube Playables SDK adapter (pause/resume, audio, cloud save, sendScore, ads) is already prepared and will be verified with the official test suite.` |
-| Engine / Technology | `Plain HTML5, JavaScript and Canvas/WebGL. No engine, no third-party libraries.` |
-| Rights / Ownership | `I made everything myself: code, graphics and music (music and sound effects are generated in code). No third-party assets, brands or licensed content.` |
-| Monetization | `YouTube ads only (interstitial after game over, opt-in rewarded ads). No in-app purchases.` |
-| Anything else | `I have three finished arcade games designed for mobile-first, short sessions, with daily challenges and leaderboards. I would love to bring them to YouTube Playables.` |
+| Name | *(dein Name)* |
+| Company | `N/A` *(wenn du ohne Firma einreichst)* |
+| Country | *(dein Land)* |
+| Role | `Solo developer` |
+| Kontakt / YouTube-Kanal | *(deine E-Mail und der Link zu deinem Kanal)* |
+| Game title(s) | `UPDRAFT, DRIFTLINE, ROLL RUN, BOOMRIDGE, GATEBURST` |
+| Number of games | `5` |
+| Link zum Spiel | `https://mcdanico.github.io/Spiele/ONLINE-STELLEN/` |
+| Genre | UPDRAFT: `Arcade, Platformer` · DRIFTLINE: `Racing, Arcade` · ROLL RUN: `Arcade, Racing` · BOOMRIDGE: `Strategy, Action` · GATEBURST: `Arcade, Strategy` |
+| Description | `Five original HTML5 games built for short mobile sessions. UPDRAFT: an endless climbing jumper with combos. DRIFTLINE: 3D surfing on floating ramps above the clouds. ROLL RUN: a neon ball runner that keeps getting faster. BOOMRIDGE: turn-based tank duels on destructible cliffs. GATEBURST: steer a cannon, multiply your soldiers through gates and hold your neon wall against an endless horde.` |
+| Development status | `All five games are playable in the browser today. Each one is about 0.4 MB or less, makes no external requests and works with touch, mouse and keyboard in portrait and landscape. English and German. A YouTube Playables SDK adapter (pause/resume, audio, cloud save, score) is prepared in each game and still has to be verified with the official test suite.` |
+| Engine / Technology | `HTML5, JavaScript and Canvas/WebGL. No game engine.` |
+| Rights / Ownership | `The games are my own projects, developed with AI-assisted coding tools. Graphics, music and sound effects are generated in code. The only third-party assets are two open-source fonts (Lilita One and Fredoka, SIL Open Font License). No brands or licensed characters.` |
+| Monthly players | `New games, no player statistics yet.` *(nur, wenn das stimmt)* |
+| Where published | `GitHub Pages only (link above).` *(ergänzen, falls du sie noch woanders veröffentlicht hast)* |
+| Monetization | `YouTube ads only (interstitials between rounds, opt-in rewarded ads). No in-app purchases.` |
+| Why Playables / Anything else | `The games are small, load fast and are easy to pick up with one finger. I would love to bring them to YouTube Playables.` |
+
+ZOMBASTION ist nicht dabei, weil es noch nicht fertig ist.
 
 ---
 
@@ -160,7 +179,7 @@ Das SDK ist in den Spielen schon vorbereitet. Es ist aber ausgeschaltet, damit d
 
 36. Öffne Claude Code im Ordner `SPIELSCHMIEDE`.
 37. Schreib: „Schalte in PLAYABLES-ABGABE das YouTube SDK ein (die TODO-SDK-Zeile in index.html) und bau die ZIPs neu.“
-38. Prüf danach, dass die drei ZIP-Dateien ein neues Datum haben.
+38. Prüf danach, dass die fünf ZIP-Dateien ein neues Datum haben.
 
 **Test Suite**
 
