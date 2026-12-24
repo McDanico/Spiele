@@ -6219,7 +6219,10 @@
         if (hand.className !== c) hand.className = c;
         hand.style.left = `${x}px`;
         hand.style.top = `${y}px`;
-        if (hand.lastChild.textContent !== (word || "")) hand.lastChild.textContent = word || "";
+        const say = hand.lastChild;
+        if (say.textContent !== (word || "")) say.textContent = word || "";
+        const half = (say.offsetWidth || 0) / 2 + 10, wide = app.clientWidth || 2 * x;
+        say.style.left = `${Math.round(Math.max(half, Math.min(wide - half, x)) - x - half + 10)}px`;
       },
       // no text: take the hint away
       hint(text, time = 5, shown2) {
