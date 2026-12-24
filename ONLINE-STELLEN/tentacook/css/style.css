@@ -1,0 +1,37 @@
+/* TENTACOOK – menus like a diner menu card: cream, round pills, red-white checks. Layout: base.css */
+:root {
+  color-scheme: light;
+  --ink: #2b1238; --text: #2b1238; --gold: #ffd23f; --red: #ff4a3a; --green: #35c46a; --rival: #ff8a7a;
+  --board: #fff8e8; --plate: #fff8e8; --cell: #ffe9cc; --line: #2b1238; --veil: rgba(20,60,80,0.6); --h2: #d9453f;
+  --btn: #ff6f5e; --btn-text: #fff; --btn2: #fff; --btn2-text: #2b1238; --on: #12a5a2; --on-text: #fff; --accent: #ff6f5e; --xp: #12a5a2; --news: #fff; --news-text: #2b1238; --mirror: radial-gradient(circle at 50% 55%, #c8fff4, #19b8b4 75%); --rec: #d9361f; --r: 20px;
+  --check: repeating-conic-gradient(#ff6f5e 0 25%, #fff 0 50%) 50% 0 / 16px 16px;
+}
+html, body { background: #0f8f99; }
+.title, .over, .choose-title, .hud, .banner, .tut-hint, .tut-hand, .loading { color: #fff; }
+.board, .over-tip, .plate, .newcard, .stat, .gain, .news, .meta, .offer .note { color: var(--ink); }
+.logo { font-size: clamp(56px, 19.5vmin, 140px); display: flex; flex-direction: column; align-items: center; letter-spacing: 0.01em; }
+.logo span { color: #fff4de; -webkit-text-stroke: 0.09em var(--ink); paint-order: stroke fill; text-shadow: 0 0.05em 0 #ffb52e, 0 0.09em 0 #d9453f, 0 0.16em 0 var(--ink); transform: rotate(-3deg); }
+.logo span:last-child { color: #ff7a6a; text-shadow: 0 0.05em 0 #d9453f, 0 0.09em 0 #a02a3a, 0 0.16em 0 var(--ink); transform: rotate(-3deg) translateX(0.35em) scale(1.1); margin-top: -0.02em; }
+.title-best, .over-title, .score b, .points, .banner, .tut-hint, .tut-hand span, .choose-title, .over-record, .goal, .duel, .chain b { -webkit-text-stroke: 0.17em var(--ink); paint-order: stroke fill; }
+.over-record, .goal, .duel, .over .score small { -webkit-text-stroke-width: 0.24em; } .duel.won { -webkit-text-stroke-width: 0; color: var(--ink); } .duel b, .over-record .rec { color: var(--gold); } .duel.won b { color: var(--rec); }
+.over .score small { -webkit-text-stroke-color: var(--ink); paint-order: stroke fill; }
+.btn { border-radius: 999px; border: 3px solid var(--ink); box-shadow: inset 0 5px 0 rgba(255,255,255,0.35), inset 0 -6px 0 rgba(43,18,56,0.18), 0 5px 0 var(--ink); }
+.btn.play, .btn.again { background: linear-gradient(#ff8a6e, #e8483f); -webkit-text-stroke: 0.1em var(--ink); paint-order: stroke fill; }
+.board { border: 3px solid var(--ink); border-radius: 26px; box-shadow: 0 7px 0 var(--ink); background: var(--check), var(--board); background-repeat: repeat-x, no-repeat; background-size: 16px 16px, auto; padding-top: 32px; }
+.plate, .pick, .stat, .gain, .over-tip { border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 4px 0 var(--ink); }
+.title .plate, .hud .plate { border-width: 2.5px; border-radius: 999px; box-shadow: 0 3px 0 var(--ink); }
+.meta { --veil: rgba(16,70,86,0.78); }
+.over { background: linear-gradient(rgba(16,90,100,0.72), rgba(34,14,56,0.9)); }
+.over.win { background: linear-gradient(rgba(226,110,40,0.72), rgba(60,14,56,0.9)); }
+.pick { background: var(--board); color: var(--ink); } .pick-ico { width: 58px; height: 58px; padding: 4px; } .pick em { color: #d9453f; }
+.keys { background: rgba(43,18,56,0.6); }
+.hearts { position: absolute; top: calc(12px + var(--st)); right: calc(10px + var(--sr)); flex-wrap: wrap; justify-content: flex-end; max-width: 92px; }
+.gear { position: absolute; top: calc(62px + var(--st)); left: calc(9px + var(--sl)); right: calc(80px + var(--sr)); display: flex; flex-wrap: wrap; gap: 3px; }
+.gear i { position: relative; width: 27px; height: 27px; padding: 3px; border-radius: 50%; background: rgba(255,248,232,0.94); border: 2px solid var(--ink); } .gear b { position: absolute; right: -4px; bottom: -6px; font: normal 14px var(--head); color: #fff; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
+.chain { position: absolute; top: calc(62px + var(--st)); right: calc(11px + var(--sr)); font-family: var(--head); font-size: 22px; color: var(--gold); } .chain b { font-weight: normal; } .chain.pop { animation: pop 0.25s; }
+.banner { top: 51%; } .banner.gold { color: var(--gold); } .banner.red { color: #ff8a7a; }
+.newcard { bottom: auto; top: calc(108px + var(--st)); border-radius: 18px; }
+.tut-hint { top: var(--hint-y, 50%); bottom: auto; transform: translateY(-50%); font-size: clamp(18px, 5vmin, 28px); }
+.tut-hand.carry .hand-ico { transform: rotate(-8deg); } .tut-hand.carry span { top: -46px; } .tut-hand.tap span { top: 62px; }
+.hud ~ .toast { bottom: 52px; }
+@media (max-height: 480px) { .logo { font-size: 23vh; } .hearts { max-width: none; } .over-title { font-size: 11vh; } .score b { font-size: 17vh; } .newcard { top: 58px; left: 10px; right: auto; bottom: auto; } .tut-hint { right: 53%; padding: 0 8px; font-size: 18px; } .gear { top: auto; bottom: 6px; right: 55%; } .chain { top: 42px; } .mark { left: auto; right: calc(12px + var(--sr)); bottom: 4px; } .banner { left: 47%; right: 11%; top: 44%; font-size: 30px; padding: 0; } .points { left: 62%; } }
