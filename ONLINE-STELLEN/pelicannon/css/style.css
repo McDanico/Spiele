@@ -1,0 +1,30 @@
+/* PELICANNON – menus like an old travel poster: flat colours, hard edges, thin double frames. Layout: base.css, shared: action.css */
+:root {
+  color-scheme: light;
+  --ink: #1d2a52; --text: #1d2a52; --gold: #ffd23f; --red: #d8301f; --green: #2f8a5a; --rival: #e8402f;
+  --board: #fff3d6; --plate: #fff3d6; --cell: #f7dcaa; --line: #1d2a52; --veil: rgba(20,32,80,0.55); --h2: #d8301f;
+  --btn: #e8402f; --btn-text: #fff; --btn2: #fff3d6; --btn2-text: #1d2a52; --on: #27407f; --on-text: #fff; --accent: #27407f; --xp: #1f7690; --news: #fff3d6; --news-text: #1d2a52; --mirror: linear-gradient(#f7e3b8 62%,#2f9aa8 62%); --rec: #d8301f; --r: 6px;
+}
+html, body { background: #174f74; }
+.logo { gap: 0; } .logo span { color: #fff3d6; text-shadow: 0.05em 0.05em 0 #e8402f, 0.1em 0.1em 0 var(--ink); }
+.logo span:last-child { color: #e8402f; text-shadow: 0.05em 0.05em 0 #fff3d6, 0.1em 0.1em 0 var(--ink); margin-top: -0.06em; transform: none; letter-spacing: 0.02em; }
+.btn { border: 3px solid var(--ink); border-radius: 6px; box-shadow: 5px 5px 0 var(--ink); }
+.btn.play, .btn.again { background: #e8402f; box-shadow: inset 0 0 0 3px #e8402f, inset 0 0 0 5px #fff3d6, 5px 5px 0 var(--ink); }
+.board { border: 3px solid var(--ink); border-radius: 6px; box-shadow: inset 0 0 0 5px #fff3d6, inset 0 0 0 7px #e8402f, 7px 7px 0 var(--ink); }
+.plate, .pick, .stat, .gain, .over-tip { border: 3px solid var(--ink); border-radius: 6px; box-shadow: 4px 4px 0 var(--ink); }
+.title .plate, .hud .plate, .icon-btn { border-radius: 6px; box-shadow: 3px 3px 0 var(--ink); }
+.pick { background: #fff3d6; color: var(--ink); box-shadow: inset 0 0 0 3px #fff3d6, inset 0 0 0 5px #27407f, 5px 5px 0 var(--ink); } .pick em { color: #d8301f; }
+.meta { --veil: rgba(20,32,80,0.75); }
+.over { background: linear-gradient(rgba(29,42,82,0.5), rgba(20,28,70,0.88)); }
+.over.win { background: linear-gradient(rgba(240,140,50,0.55), rgba(200,40,40,0.88)); }
+.keys { background: rgba(29,42,82,0.6); }
+.gear i { border-radius: 5px; }
+.ammo { position: absolute; left: 50%; top: calc(70px + var(--st)); width: 168px; height: 15px; transform: translateX(-50%); display: flex; gap: 2px; padding: 2px; border: 3px solid var(--ink); border-radius: 5px; background: #fff3d6; }
+.ammo i { flex: 1; border-radius: 2px; background: rgba(29,42,82,0.15); } .ammo i.fish { background: #ff8f4a; } .ammo i.puffer { background: #ffd23f; box-shadow: inset 0 0 0 1px var(--ink); } .ammo i.sword { background: #3f78d8; box-shadow: inset 0 0 0 1px var(--ink); } .ammo.none { background: #ff6a55; animation: pulse 0.4s infinite; }
+.gear { top: calc(92px + var(--st)); }
+@media (max-height: 480px) { .gear { top: calc(66px + var(--st)); } }
+@media (max-height: 480px) { .pick em { top: -11px; right: 12px; padding: 1px 9px; border-radius: 9px; background: var(--ink); color: #fff; } }
+/* hints in the free sky: the sea below belongs to the pelican */
+.tut-hint { bottom: auto; top: 33%; }
+/* the longest name of the four: keep it inside its column on wide screens */
+@media (min-aspect-ratio: 115/100) { .logo { font-size: min(23vh, 11vw, 118px); } }
