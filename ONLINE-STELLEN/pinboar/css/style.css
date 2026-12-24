@@ -1,0 +1,27 @@
+/* PINBOAR – menus like a garden shed: planks, paper labels, a red mushroom cap for the big button. Layout: base.css, shared: action.css */
+:root {
+  color-scheme: light;
+  --ink: #2c1a10; --text: #2c1a10; --gold: #ffd23f; --red: #f0443c; --green: #3f9f4a; --rival: #ffc93a;
+  --board: #fff3d4; --plate: #f2c987; --cell: #ffe6b4; --line: #2c1a10; --veil: rgba(30,60,24,0.6); --h2: #8a2a1e;
+  --btn: #f0443c; --btn-text: #fff; --btn2: #dff2b0; --btn2-text: #2c1a10; --on: #3f9f4a; --on-text: #fff; --accent: #f0443c; --xp: #3f9f4a; --news: #dff2b0; --news-text: #2c1a10; --mirror: linear-gradient(#8fd8f0,#a5de66 62%); --rec: #b02418; --r: 14px;
+  --grain: repeating-linear-gradient(92deg, rgba(110,60,20,0.10) 0 3px, transparent 3px 17px, rgba(110,60,20,0.06) 17px 19px, transparent 19px 41px);
+}
+html, body { background: #2f7332; }
+.logo span { color: #fff3d4; text-shadow: 0 0.05em 0 #e0a860, 0 0.1em 0 #a86a30, 0 0.17em 0 var(--ink); }
+.logo span:first-child { transform: rotate(-4deg); }
+.logo span:last-child { color: #ff6a5a; text-shadow: 0 0.05em 0 #d8322a, 0 0.1em 0 #9c1a16, 0 0.17em 0 var(--ink); transform: rotate(2deg) translateX(0.1em); margin-top: -0.1em; }
+.btn { border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink), inset 0 4px 0 rgba(255,255,255,0.4), inset 0 -6px 0 rgba(44,26,16,0.16); }
+.btn.play, .btn.again { background: radial-gradient(circle at 12% 30%, #fff 0 9px, transparent 10px), radial-gradient(circle at 88% 26%, #fff 0 7px, transparent 8px), radial-gradient(circle at 80% 84%, #fff 0 8px, transparent 9px), radial-gradient(circle at 22% 92%, #fff 0 6px, transparent 7px), linear-gradient(#ff6a5a, #d8322a); border-radius: 34px 34px 18px 18px; }
+.board, .plate, .pick, .stat, .gain, .over-tip { border: 3px solid var(--ink); box-shadow: 0 5px 0 rgba(44,26,16,0.8), inset 0 3px 0 rgba(255,255,255,0.55); }
+.board { background: var(--grain), var(--board); }
+.title .plate, .hud .plate, .icon-btn { background: var(--grain), var(--plate); box-shadow: 0 3px 0 var(--ink), inset 0 2px 0 rgba(255,255,255,0.5); }
+.pick { background: var(--grain), linear-gradient(#fff6e0, #ffdf9e); color: var(--ink); } .pick em { color: #b02418; }
+.meta { --veil: rgba(24,52,20,0.78); }
+.over { background: linear-gradient(rgba(50,30,14,0.55), rgba(30,18,8,0.9)); }
+.over.win { background: linear-gradient(rgba(90,150,40,0.6), rgba(40,60,16,0.92)); }
+.keys { background: rgba(44,26,16,0.6); }
+.tut-hand.tap .hand-ico { animation: tap 0.8s ease-in-out infinite; } .tut-hand.tap span { top: 58px; }
+@keyframes tap { 0%, 100% { transform: translateY(10px); } 45% { transform: translateY(-6px) scale(0.9); } }
+/* wide and low: the table fills the middle, so words go to the sides */
+@media (max-height: 480px) and (min-width: 640px) { .hud .points { left: 14%; } .newcard { left: 14px; right: auto; transform: none; width: 250px; max-width: 29vw; } .hud .mark { left: auto; right: 12px; transform: none; } .tut-hint { padding: 0; left: 68%; right: 8px; bottom: 60px; font-size: 19px; } }
+@media (max-height: 480px) { .pick em { top: -11px; right: 12px; padding: 1px 9px; border-radius: 9px; background: var(--ink); color: #fff; } }
