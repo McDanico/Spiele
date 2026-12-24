@@ -1,0 +1,32 @@
+/* YAKPACKER – menus like woven blankets: warm cream, zigzag borders in red, blue and gold. Layout: base.css, shared: action.css */
+:root {
+  color-scheme: light;
+  --ink: #2b1d3a; --text: #2b1d3a; --gold: #ffd23f; --red: #e8384e; --green: #2f9a58; --rival: #ffb27a;
+  --board: #fff7e6; --plate: #ffecc8; --cell: #ffe2b8; --line: #2b1d3a; --veil: rgba(43,29,58,0.6); --h2: #c22a44;
+  --btn: #e8384e; --btn-text: #fff; --btn2: #cfeaff; --btn2-text: #2b1d3a; --on: #2f7fd0; --on-text: #fff; --accent: #e8384e; --xp: #ff9a3a; --news: #fff0b0; --news-text: #2b1d3a; --mirror: linear-gradient(#5ec4f0,#d8f6e8 70%); --rec: #c22a44; --r: 14px;
+  --zig: conic-gradient(from 135deg at 50% 0, #ffd23f 90deg, transparent 0) 0 0/14px 7px repeat-x, linear-gradient(#e8384e,#e8384e) 0 0/100% 7px no-repeat;
+}
+html, body { background: #5ec4f0; }
+.logo span { color: #fff; text-shadow: 0 0.05em 0 #bfe4ff, 0 0.1em 0 #4a9ae0, 0 0.17em 0 var(--ink); }
+.logo span:last-child { color: #ffd23f; text-shadow: 0 0.05em 0 #ffa02a, 0 0.1em 0 #e8384e, 0 0.17em 0 var(--ink); margin-top: -0.14em; }
+.btn { border: 3px solid var(--ink); border-radius: 12px; box-shadow: 0 5px 0 var(--ink), inset 0 3px 0 rgba(255,255,255,0.4), inset 0 -5px 0 rgba(43,29,58,0.13); }
+/* the big button is a blanket with fringes */
+.btn.play, .btn.again { background: var(--zig), linear-gradient(#ff5a5e, #d82a48); border-radius: 8px; }
+.btn.play::after, .btn.again::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -14px; height: 10px; background: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 11px); }
+.board, .plate, .pick, .stat, .gain, .over-tip { border: 3px solid var(--ink); box-shadow: 0 5px 0 rgba(43,29,58,0.8); }
+.board { background: var(--zig), var(--board); } .pick { background: var(--zig), linear-gradient(#fffaf0, #ffe6bc); color: var(--ink); } .pick em { color: #c22a44; }
+.title .plate, .hud .plate, .icon-btn { box-shadow: 0 3px 0 var(--ink); }
+.title-best, .title .first { margin-top: 4px; }
+.meta { --veil: rgba(43,29,58,0.78); }
+.over { background: linear-gradient(rgba(60,40,110,0.55), rgba(28,18,50,0.92)); }
+.over.win { background: linear-gradient(rgba(40,130,200,0.6), rgba(20,40,90,0.92)); }
+.keys { background: rgba(43,29,58,0.6); }
+/* balance: green in the middle, red at the ends */
+.level { position: absolute; left: 50%; top: calc(67px + var(--st)); width: min(46vw, 260px); height: 15px; transform: translateX(-50%); border: 3px solid var(--ink); border-radius: 10px; background: linear-gradient(90deg, #ff4a5a 0 12%, #ffd23f 12% 30%, #6fd46a 30% 70%, #ffd23f 70% 88%, #ff4a5a 88%); } .level b { position: absolute; top: 50%; width: 17px; height: 27px; margin: -13.500px 0 0 -8.500px; border-radius: 8px; background: #fff; border: 3px solid var(--ink); box-sizing: border-box; } .level.bad b { background: #ff4a5a; }
+.todo { position: absolute; left: calc(12px + var(--sl)); top: calc(66px + var(--st)); display: flex; align-items: center; gap: 4px; font: normal 25px var(--head); color: #fff; -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; } .todo svg { width: 28px; height: 28px; }
+.gear { top: calc(102px + var(--st)); right: auto; width: 96px; }
+.tool { position: absolute; bottom: calc(12px + var(--sb)); width: 58px; height: 54px; box-sizing: border-box; border: 3px solid var(--ink); border-radius: 12px; background: var(--board); color: var(--ink); display: grid; place-items: center; box-shadow: 0 4px 0 var(--ink); } .tool[hidden] { display: none; } .tool svg { width: 32px; height: 32px; } .swap { left: calc(12px + var(--sl)); } .swap.empty { opacity: 0.45; } .swap b { position: absolute; right: -7px; top: -9px; font: normal 20px var(--head); color: #fff; -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
+.tut-hand.point span { top: 62px; }
+@media (max-height: 480px) { .pick em { top: -11px; right: 12px; padding: 1px 9px; border-radius: 9px; background: var(--ink); color: #fff; } }
+/* wide and low: points and balance stand to the left of the tower */
+@media (max-height: 480px) and (min-width: 640px) { .hud .points { left: 14%; } .boss-bar { left: calc(12px + var(--sl)); right: auto; width: 24vw; transform: none; margin: 0; } .level { left: calc(12px + var(--sl)); transform: none; width: 150px; top: calc(76px + var(--st)); } .todo { top: calc(104px + var(--st)); } .gear { top: calc(142px + var(--st)); width: 150px; } .newcard { max-width: 30vw; } .hud .mark { left: calc(80px + var(--sl)); max-width: 20vw; overflow: hidden; } .tut-hint { padding: 0; left: 68%; right: 10px; bottom: 34%; font-size: 19px; } }
