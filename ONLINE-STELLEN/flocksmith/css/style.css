@@ -1,0 +1,26 @@
+/* FLOCKSMITH – menus like sewn felt: cream cloth, dashed seams, wool colours. Layout: base.css, shared: action.css */
+:root {
+  color-scheme: light;
+  --ink: #3a2438; --text: #3a2438; --gold: #ffd23f; --red: #ef4a4f; --green: #3f9a4c; --rival: #ffb27a;
+  --board: #fff6e6; --plate: #ffeccd; --cell: #fbe2c0; --line: #3a2438; --veil: rgba(58,36,56,0.6); --h2: #a83a5a;
+  --btn: #ef4a4f; --btn-text: #fff; --btn2: #dff3c4; --btn2-text: #3a2438; --on: #4f8f3e; --on-text: #fff; --accent: #ef4a4f; --xp: #8a45d8; --news: #fff0ad; --news-text: #3a2438; --mirror: linear-gradient(#b0e274,#86c94e 70%); --rec: #b8283e; --r: 18px;
+}
+html, body { background: #6fae48; }
+.logo span { color: #fff8ea; text-shadow: 0 0.05em 0 #ffd9d2, 0 0.1em 0 #e8919a, 0 0.17em 0 var(--ink); }
+.logo span:last-child { color: #ffd23f; text-shadow: 0 0.05em 0 #ffb02a, 0 0.1em 0 #d8741a, 0 0.17em 0 var(--ink); margin-top: -0.12em; }
+/* everything is sewn on: a dashed seam inside the edge */
+.btn, .board, .pick, .stat, .gain, .over-tip, .newcard { outline: 2px dashed rgba(58,36,56,0.28); outline-offset: -8px; }
+.btn.play, .btn.again { outline: 3px dashed rgba(255,255,255,0.75); outline-offset: -10px; background: #ef4a4f; border-radius: 22px; }
+.btn { border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink), inset 0 -5px 0 rgba(58,36,56,0.12); }
+.board, .plate, .pick, .stat, .gain, .over-tip { border: 3px solid var(--ink); box-shadow: 0 5px 0 rgba(58,36,56,0.75); }
+.board { background: repeating-linear-gradient(45deg, rgba(160,110,60,0.05) 0 3px, transparent 3px 7px), var(--board); }
+.title .plate, .hud .plate, .icon-btn { box-shadow: 0 3px 0 var(--ink); outline: none; }
+.pick { background: linear-gradient(#fffaf0, #ffe3bd); color: var(--ink); } .pick em { color: #b8283e; }
+.meta { --veil: rgba(74,40,66,0.8); }
+.over { background: linear-gradient(rgba(74,40,66,0.55), rgba(40,20,40,0.9)); }
+.over.win { background: linear-gradient(rgba(80,150,60,0.6), rgba(34,70,34,0.92)); }
+.keys { background: rgba(58,36,56,0.6); }
+.bark { position: absolute; right: calc(12px + var(--sr)); bottom: calc(12px + var(--sb)); width: 66px; height: 66px; border-radius: 50%; border: 3px solid var(--ink); box-sizing: border-box; display: grid; place-items: center; background: radial-gradient(circle, #ffe9c4 0 56%, transparent 57%), conic-gradient(#ef4a4f var(--p), rgba(255,255,255,0.65) 0); opacity: 0.72; }
+.bark.ready { opacity: 1; box-shadow: 0 4px 0 var(--ink); } .bark svg { width: 34px; height: 34px; }
+.newcard { bottom: calc(92px + var(--sb)); }
+@media (max-height: 480px) { .pick em { top: -11px; right: 12px; padding: 1px 9px; border-radius: 9px; background: var(--ink); color: #fff; } .bark { width: 60px; height: 60px; } .newcard { bottom: calc(84px + var(--sb)); max-width: 34vw; } }
