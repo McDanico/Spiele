@@ -1,0 +1,31 @@
+/* GIRAFFITI – menus like street posters: plaster white, tape in signal colours, sprayed shadows. Layout: base.css, shared: action.css */
+:root {
+  color-scheme: light;
+  --ink: #1f1a2e; --text: #1f1a2e; --gold: #ffd23f; --red: #ff4f5a; --green: #2f9a58; --rival: #ffb07a;
+  --board: #fffaf0; --plate: #fff1d6; --cell: #f6e6cc; --line: #1f1a2e; --veil: rgba(31,26,46,0.62); --h2: #d8325a;
+  --btn: #ff4f79; --btn-text: #fff; --btn2: #c4f5ee; --btn2-text: #1f1a2e; --on: #1f9a8e; --on-text: #fff; --accent: #ff4f79; --xp: #a05cff; --news: #ffe88a; --news-text: #1f1a2e; --mirror: linear-gradient(#d46a50,#b34c37 70%); --rec: #c8244a; --r: 10px;
+}
+html, body { background: #b34c37; }
+.logo span { color: #ffd23f; text-shadow: 0 0.05em 0 #ff9a2a, 0 0.1em 0 #ff4f79, 0 0.17em 0 var(--ink); transform: rotate(-4deg) translateX(-0.12em); }
+.logo span:last-child { color: #fff; text-shadow: 0 0.05em 0 #8af0e4, 0 0.1em 0 #2ec4b6, 0 0.17em 0 var(--ink); transform: rotate(-4deg) translateX(0.2em); margin-top: -0.12em; }
+.btn { border: 3px solid var(--ink); border-radius: 10px; box-shadow: 4px 5px 0 var(--ink); }
+.btn.play, .btn.again { background: linear-gradient(100deg, #ff7a2e, #ff4f79 45%, #a05cff); border-radius: 14px 22px 12px 24px; transform: rotate(-1deg); }
+.board, .plate, .pick, .stat, .gain, .over-tip { border: 3px solid var(--ink); box-shadow: 4px 5px 0 rgba(31,26,46,0.85); border-radius: 10px; }
+/* a poster held by strips of tape */
+.board::before, .pick::before { content: ''; position: absolute; left: 50%; top: -13px; width: 92px; height: 22px; margin-left: -46px; background: rgba(255,210,63,0.92); transform: rotate(-3deg); border: 2px solid rgba(31,26,46,0.25); pointer-events: none; }
+.pick::before { width: 60px; margin-left: -30px; background: rgba(46,196,182,0.9); }
+.title .plate, .hud .plate, .icon-btn { box-shadow: 2px 3px 0 var(--ink); }
+.pick { background: #fffaf0; color: var(--ink); } .pick:nth-child(2n) { transform: rotate(0.8deg); } .pick em { color: #c8244a; }
+.meta { --veil: rgba(31,26,46,0.78); }
+.over { background: linear-gradient(rgba(60,24,50,0.6), rgba(24,16,36,0.92)); }
+.over.win { background: linear-gradient(rgba(30,140,130,0.62), rgba(16,50,60,0.92)); }
+.keys { background: rgba(31,26,46,0.65); }
+.wet { position: absolute; left: 50%; top: calc(66px + var(--st)); width: min(52vw, 300px); height: 16px; transform: translateX(-50%); border: 3px solid var(--ink); border-radius: 10px; background: rgba(255,255,255,0.45); overflow: hidden; } .wet i { display: block; height: 100%; background: linear-gradient(90deg, #2ec4b6, #4aa8ff); } .wet.low i { background: #ff4f5a; } .wet.low { animation: pulse 0.5s infinite; }
+.walls { position: absolute; left: 50%; top: calc(88px + var(--st)); transform: translateX(-50%); display: flex; gap: 5px; } .walls i { width: 13px; height: 13px; border: 2.5px solid var(--ink); border-radius: 4px; background: rgba(255,255,255,0.45); } .walls i.now { background: #fff; } .walls i.done { background: #ff4f79; }
+.tool { position: absolute; bottom: calc(12px + var(--sb)); width: 58px; height: 54px; box-sizing: border-box; border: 3px solid var(--ink); border-radius: 12px; background: var(--board); color: var(--ink); display: grid; place-items: center; box-shadow: 2px 4px 0 var(--ink); } .tool[hidden] { display: none; } .tool svg { width: 32px; height: 32px; } .redo { left: calc(12px + var(--sl)); } .help { right: calc(12px + var(--sr)); } .help.empty { opacity: 0.45; } .help b { position: absolute; right: -7px; top: -9px; font: normal 20px var(--head); color: #fff; -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
+.tut-hand.point span { top: 62px; } .newcard { bottom: calc(80px + var(--sb)); } .boss-bar { display: none; }
+/* wide and low: everything about points and paint moves to the left */
+@media (max-height: 480px) { .pick em { top: -11px; right: 12px; padding: 1px 9px; border-radius: 9px; background: var(--ink); color: #fff; } }
+@media (max-height: 480px) and (min-width: 640px) { .hud .points { left: 82px; right: auto; transform: none; align-items: flex-start; } .wet { left: calc(12px + var(--sl)); transform: none; width: 118px; top: calc(74px + var(--st)); } .walls { left: calc(14px + var(--sl)); transform: none; top: calc(98px + var(--st)); } .gear { top: calc(120px + var(--st)); } .newcard { max-width: 32vw; } .hud .mark { left: calc(80px + var(--sl)); max-width: 20vw; overflow: hidden; } }
+/* the wall lies on its side: hints stand in the free column on the left */
+@media (min-aspect-ratio: 21/20) { .tut-hint { left: calc(12px + var(--sl)); right: auto; width: 19%; padding: 0; bottom: calc(84px + var(--sb)); font-size: clamp(15px, 2.1vw, 26px); text-align: left; } }
