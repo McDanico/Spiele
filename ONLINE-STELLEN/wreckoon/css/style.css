@@ -1,0 +1,22 @@
+/* WRECKOON – menus like a building site: yellow boards, black stripes, steel. Layout: base.css, shared: action.css */
+:root {
+  color-scheme: light;
+  --ink: #1d1233; --text: #1d1233; --gold: #ffd23f; --red: #ff4a5a; --green: #2fa85a; --rival: #ffb52a;
+  --board: #ffd84a; --plate: #ffd84a; --cell: #ffedaa; --line: #1d1233; --veil: rgba(28,16,60,0.62); --h2: #1d1233;
+  --btn: #ff4fa0; --btn-text: #fff; --btn2: #fff6d8; --btn2-text: #1d1233; --on: #7a3ad8; --on-text: #fff; --accent: #ff4fa0; --xp: #7a3ad8; --news: #fff6d8; --news-text: #1d1233; --mirror: linear-gradient(#46397a,#8f6fd0 70%); --rec: #b0206a; --r: 8px;
+  --tape: repeating-linear-gradient(-45deg, #1d1233 0 11px, #ffd23f 11px 22px);
+}
+html, body { background: #1c1240; }
+.logo span { color: #ffd23f; text-shadow: 0 0.05em 0 #ff9a2a, 0 0.1em 0 #d9601a, 0 0.17em 0 var(--ink); transform: rotate(-3deg); }
+.logo span:last-child { color: #fff; text-shadow: 0 0.05em 0 #ff9ad8, 0 0.1em 0 #d83a94, 0 0.17em 0 var(--ink); transform: rotate(3deg) translateX(0.14em); margin-top: -0.08em; }
+.btn { border: 3px solid var(--ink); box-shadow: 0 5px 0 var(--ink), inset 0 4px 0 rgba(255,255,255,0.4), inset 0 -6px 0 rgba(29,18,51,0.18); }
+.btn.play, .btn.again { background: linear-gradient(#ff7ab8, #e8308a); }
+.board, .plate, .pick, .stat, .gain, .over-tip { border: 3px solid var(--ink); box-shadow: 0 5px 0 rgba(29,18,51,0.85), inset 0 3px 0 rgba(255,255,255,0.6); }
+.board::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 10px; background: var(--tape); border-bottom: 3px solid var(--ink); border-radius: 5px 5px 0 0; pointer-events: none; }
+.title .plate, .hud .plate, .icon-btn { box-shadow: 0 3px 0 var(--ink), inset 0 2px 0 rgba(255,255,255,0.6); }
+.pick { background: linear-gradient(#fff6d8, #ffe07a); color: var(--ink); } .pick em { color: #7a3ad8; }
+.meta { --veil: rgba(28,16,60,0.78); }
+.over { background: linear-gradient(rgba(40,20,90,0.6), rgba(20,10,50,0.9)); }
+.over.win { background: linear-gradient(rgba(220,110,30,0.62), rgba(60,20,110,0.9)); }
+.keys { background: rgba(29,18,51,0.6); }
+@media (max-height: 480px) { .pick em { top: -11px; right: 12px; padding: 1px 9px; border-radius: 9px; background: var(--ink); color: #fff; } }
