@@ -1,0 +1,41 @@
+/* SUSPECTACLE – menus like a newspaper: cream paper, hard ink edges, one red. Layout: base.css */
+:root {
+  color-scheme: light;
+  --ink: #1d1a24; --text: #1d1a24; --gold: #ffd23f; --red: #e2362b; --green: #3fae5a; --rival: #f0803a;
+  --board: #f8f0dc; --plate: #fffdf6; --cell: #ece0c2; --line: #1d1a24; --veil: rgba(29,26,36,0.62); --h2: #1d1a24;
+  --btn: #e2362b; --btn-text: #fff; --btn2: #fffdf6; --btn2-text: #1d1a24; --on: #1d1a24; --on-text: #fffdf6; --accent: #e2362b; --xp: #e2362b; --news: #fffdf6; --news-text: #1d1a24; --mirror: repeating-linear-gradient(#cfe0e4 0 18px, #bcd2d8 18px 20px); --rec: #c4221a; --r: 3px;
+}
+html, body { background: #efe2c4; }
+.over, .choose-title, .banner, .tut-hand, .chain { color: #fff; }
+.title, .loading, .hud, .board, .over-tip, .plate, .newcard, .stat, .gain, .news, .meta, .offer .note { color: var(--ink); }
+.logo { font-size: clamp(56px, 20vmin, 150px); display: flex; flex-direction: column; align-items: center; letter-spacing: 0; }
+.logo span { color: #fffdf6; background: var(--ink); padding: 0.02em 0.16em 0.07em; transform: rotate(-3deg); box-shadow: 0.05em 0.06em 0 rgba(29,26,36,0.25); line-height: 0.95; }
+.logo span:last-child { background: var(--red); transform: rotate(2deg) translate(0.22em, -0.08em); }
+.over-title, .score b, .banner, .tut-hand span, .choose-title, .over-record, .goal, .duel, .chain b { -webkit-text-stroke: 0.17em var(--ink); paint-order: stroke fill; }
+.over-record, .goal, .duel, .over .score small { -webkit-text-stroke-width: 0.24em; } .duel.won { -webkit-text-stroke-width: 0; color: var(--ink); } .duel b, .over-record .rec { color: var(--gold); } .duel.won b { color: var(--rec); }
+.over .score small { -webkit-text-stroke-color: var(--ink); paint-order: stroke fill; }
+.title-best { background: var(--plate); border: 2px solid var(--ink); padding: 1px 12px 3px; transform: rotate(-1deg); }
+.btn { border-radius: 3px; border: 3px solid var(--ink); box-shadow: 5px 6px 0 var(--ink); }
+.btn:active { transform: translate(4px, 5px); box-shadow: 1px 1px 0 var(--ink); }
+.btn.play, .btn.again { background: var(--red); -webkit-text-stroke: 0.1em var(--ink); paint-order: stroke fill; }
+.board { border: 3px solid var(--ink); border-radius: 0; box-shadow: 7px 8px 0 var(--ink); }
+.board h2 { border-bottom: 3px double var(--ink); padding-bottom: 5px; width: 100%; }
+.plate, .pick, .stat, .gain, .over-tip { border: 2.5px solid var(--ink); border-radius: 0; box-shadow: 3px 4px 0 var(--ink); }
+.meta { --veil: rgba(29,26,36,0.78); }
+.over { background: radial-gradient(rgba(255,255,255,0.07) 1.5px, transparent 2px) 0 0 / 9px 9px, linear-gradient(rgba(60,30,40,0.78), rgba(18,16,26,0.92)); }
+.over.win { background: radial-gradient(rgba(255,255,255,0.1) 1.5px, transparent 2px) 0 0 / 9px 9px, linear-gradient(rgba(206,70,40,0.82), rgba(30,18,30,0.92)); }
+.pick { background: var(--board); color: var(--ink); } .pick:nth-child(odd) { transform: rotate(-0.8deg); } .pick:nth-child(even) { transform: rotate(0.7deg); } .pick-ico { width: 58px; height: 58px; padding: 4px; } .pick em { color: var(--red); }
+.keys { background: rgba(255,253,246,0.8); color: var(--ink); }
+.hearts { position: absolute; top: calc(12px + var(--st)); right: calc(10px + var(--sr)); flex-wrap: wrap; justify-content: flex-end; max-width: 92px; }
+.gear { position: absolute; left: calc(var(--hint-x, 90px) + 8px); bottom: calc(8px + var(--sb)); right: 8px; display: flex; flex-wrap: wrap; gap: 3px; }
+.gear i { position: relative; width: 27px; height: 27px; padding: 3px; background: #fffdf6; border: 2px solid var(--ink); } .gear b { position: absolute; right: -4px; bottom: -6px; font: normal 14px var(--head); color: #fff; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
+.chain { position: absolute; top: calc(44px + var(--st)); right: calc(12px + var(--sr)); font-family: var(--head); font-size: 25px; color: var(--gold); } .chain b { font-weight: normal; } .chain.pop { animation: pop 0.25s; }
+.liar { position: absolute; top: calc(50px + var(--st)); left: calc(66px + var(--sl)); font-family: var(--head); font-size: 16px; background: var(--gold); border: 2px solid var(--ink); padding: 1px 8px 2px; transform: rotate(-3deg); animation: pulse 0.9s infinite; }
+.banner { top: 47%; } .banner.gold, .banner.red { top: 29%; } .banner.gold { color: var(--gold); } .banner.red { color: #ff8a7a; }
+.newcard { border-radius: 0; bottom: calc(14px + var(--sb)); }
+.tut-hint { color: var(--ink); left: var(--hint-x, 90px); top: var(--hint-y, 90%); bottom: auto; transform: translateY(-50%); font-size: clamp(18px, 4.9vmin, 28px); padding: 0 10px; } .tut-hint.on { animation: none; background: linear-gradient(transparent 12%, #ffe27a 12% 92%, transparent 92%); }
+.mark { bottom: auto; top: calc(9px + var(--st)); left: calc(62px + var(--sl)); transform: none; border-radius: 0; font-size: 12px; padding: 2px 7px 2px 3px; max-width: 92px; } .mark b { white-space: normal; line-height: 1.05; }
+.hud ~ .toast { bottom: 20px; }
+@media (max-height: 480px) { .logo { font-size: 16.5vh; } .title-head { gap: 3px; } .title .keys { display: none; } .hearts { max-width: none; } .over-title { font-size: 11vh; } .score b { font-size: 17vh; } .mark { left: calc(66px + var(--sl)); top: 10px; bottom: auto; max-width: none; } .mark b { white-space: nowrap; } .liar { left: 226px; top: 12px; } .gear { left: auto; right: 6px; top: 72px; bottom: auto; width: 92px; justify-content: center; } .chain { top: 36px; } .tut-hint { left: 24%; right: 24%; } .newcard { left: 50%; right: auto; transform: translateX(-50%); bottom: 8px; } .banner, .banner.gold, .banner.red { top: 27%; } }
+@media (min-aspect-ratio: 105/100) { .points { flex-direction: row; display: flex; align-items: baseline; gap: 14px; justify-content: center; } }
+@media (max-width: 330px) { .mark { top: 58px; left: 12px; max-width: none; } .liar { left: 132px; top: 56px; } }
