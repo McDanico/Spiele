@@ -1,0 +1,26 @@
+/* PARRYDISE – menus like a beach bar: bamboo frames, linen, hibiscus. Layout: base.css, shared: action.css */
+:root {
+  color-scheme: light;
+  --ink: #4a1838; --text: #4a1838; --gold: #ffe14a; --red: #e8304f; --green: #1fa87a; --rival: #ffb52a;
+  --board: #fff6e2; --plate: #fff6e2; --cell: #ffe3c4; --line: #4a1838; --veil: rgba(70,16,60,0.5); --h2: #e0306f;
+  --btn: #ff5a8a; --btn-text: #fff; --btn2: #fff; --btn2-text: #4a1838; --on: #12a8a4; --on-text: #fff; --accent: #ff5a8a; --xp: #12a8a4; --news: #fff; --news-text: #4a1838; --mirror: linear-gradient(#7fe6ea,#fff0c8 72%); --rec: #c02060; --r: 24px;
+}
+html, body { background: #1a9fc4; }
+.logo { gap: 0; } .logo span { color: #fff; text-shadow: 0 0.05em 0 #ffb0cc, 0 0.1em 0 #ff5a8a, 0 0.17em 0 var(--ink); }
+.logo span:last-child { color: #ffe14a; text-shadow: 0 0.05em 0 #ffb02a, 0 0.1em 0 #ff7a3a, 0 0.17em 0 var(--ink); margin-top: -0.08em; transform: scale(1.1) translateX(0.1em) rotate(2deg); }
+.btn { border: 3px solid var(--ink); border-radius: 999px; box-shadow: 0 5px 0 var(--ink), inset 0 4px 0 rgba(255,255,255,0.45); }
+.btn.play, .btn.again { background: linear-gradient(#ff86ac, #f0386c); }
+.board { border: 0; padding: 30px 26px 26px; box-shadow: 0 0 0 3px var(--ink), inset 0 0 0 9px #e8b25a, inset 0 0 0 12px var(--ink); }
+.board::before, .board::after { content: ''; position: absolute; left: 10px; right: 10px; height: 9px; background: repeating-linear-gradient(90deg, transparent 0 44px, var(--ink) 44px 47px); opacity: 0.6; pointer-events: none; } .board::before { top: 0; } .board::after { bottom: 0; }
+.plate, .pick, .stat, .gain, .over-tip { border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 4px 0 var(--ink), inset 0 0 0 3px #f6cf8a; }
+.title .plate, .hud .plate, .icon-btn { box-shadow: 0 3px 0 var(--ink), inset 0 0 0 2px #f6cf8a; }
+.pick { background: #fff6e2; color: var(--ink); } .pick em { color: #0d8a88; }
+.meta { --veil: rgba(70,16,60,0.7); }
+.over { background: linear-gradient(rgba(150,30,90,0.55), rgba(70,10,60,0.86)); }
+.over.win { background: linear-gradient(rgba(255,140,40,0.6), rgba(200,30,100,0.86)); }
+.keys { background: rgba(74,24,56,0.6); }
+.gear i { border-radius: 50%; }
+.fiesta { position: absolute; left: 50%; top: calc(70px + var(--st)); width: 128px; height: 13px; transform: translateX(-50%); border: 3px solid var(--ink); border-radius: 9px; background: rgba(255,255,255,0.75); overflow: hidden; } .fiesta i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff5a8a, #ffe14a); } .fiesta.on i { background: linear-gradient(90deg, #ff5a5a, #ffd23f, #5fe07a, #4ab4ff, #c07aff); } .fiesta.on { animation: pulse 0.5s infinite; }
+.gear { top: calc(92px + var(--st)); }
+@media (max-height: 480px) { .gear { top: calc(66px + var(--st)); } }
+@media (max-height: 480px) { .pick em { top: -11px; right: 12px; padding: 1px 9px; border-radius: 9px; background: var(--ink); color: #fff; } }
