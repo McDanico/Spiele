@@ -1,0 +1,23 @@
+/* Shared by the action games of the kit: hearts, cards of the run, boss bar, hints. Colours: style.css */
+.title, .over, .choose-title, .hud, .banner, .tut-hint, .tut-hand, .loading { color: #fff; }
+.board, .over-tip, .plate, .newcard, .stat, .gain, .news, .meta, .offer .note { color: var(--ink); }
+.logo { font-size: clamp(56px, 20vmin, 150px); display: flex; flex-direction: column; align-items: center; letter-spacing: 0.02em; }
+.logo span { -webkit-text-stroke: 0.09em var(--ink); paint-order: stroke fill; }
+.title-best, .over-title, .score b, .points, .banner, .tut-hint, .tut-hand span, .choose-title, .over-record, .goal, .duel { -webkit-text-stroke: 0.16em var(--ink); paint-order: stroke fill; }
+.over-record, .goal, .duel, .over .score small { -webkit-text-stroke-width: 0.24em; } .duel.won { -webkit-text-stroke-width: 0; color: var(--ink); } .duel b, .over-record .rec { color: var(--gold); } .duel.won b { color: var(--rec); }
+.over .score small { -webkit-text-stroke-color: var(--ink); paint-order: stroke fill; }
+.btn.play, .btn.again { -webkit-text-stroke: 0.1em var(--ink); paint-order: stroke fill; }
+.pick-ico { width: 58px; height: 58px; padding: 4px; }
+.hearts { position: absolute; top: calc(12px + var(--st)); right: calc(10px + var(--sr)); flex-wrap: wrap; justify-content: flex-end; max-width: 92px; }
+.gear { position: absolute; top: calc(66px + var(--st)); left: calc(9px + var(--sl)); right: calc(100px + var(--sr)); display: flex; flex-wrap: wrap; gap: 3px; }
+.gear i { position: relative; width: 28px; height: 28px; padding: 3px; border-radius: 9px; background: var(--board); border: 2px solid var(--ink); } .gear b { position: absolute; right: -5px; bottom: -6px; font: normal 14px var(--head); color: #fff; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
+.boss-bar { position: absolute; left: 50%; bottom: calc(12px + var(--sb)); width: min(62%, 420px); height: 18px; transform: translateX(-50%); border: 3px solid var(--ink); border-radius: 12px; background: rgba(0,0,0,0.45); overflow: hidden; } .boss-bar i { display: block; height: 100%; background: linear-gradient(#ff8a6a, #e0243c); transition: width 0.15s; }
+.banner.gold { color: var(--gold); } .banner.red { color: #ff7a6a; }
+.hud ~ .toast { bottom: 58px; }
+.tut-hint { bottom: 82px; font-size: clamp(20px, 5.6vmin, 32px); }
+.tut-hand.circle .hand-ico { animation: circle 1.5s linear infinite; } .tut-hand.circle span { top: 74px; }
+@keyframes circle { 0% { transform: translate(44px, 0); } 25% { transform: translate(0, 34px); } 50% { transform: translate(-44px, 0); } 75% { transform: translate(0, -34px); } 100% { transform: translate(44px, 0); } }
+.tut-hand.updown .hand-ico { animation: updown 2.2s ease-in-out infinite; } .tut-hand.updown span { top: 62px; }
+@keyframes updown { 0%, 100% { transform: translateY(-70px); } 50% { transform: translateY(70px); } }
+@media (max-height: 480px) { .tut-hint { bottom: 28px; padding: 0 22%; } .logo { font-size: 23vh; } .gear { right: auto; width: 68px; } .hearts { max-width: none; } .over-title { font-size: 11vh; } .score b { font-size: 17vh; } .boss-bar { bottom: 6px; height: 14px; } }
+.hud.bossing .mark { bottom: calc(40px + var(--sb)); } @media (max-height: 480px) { .hud.bossing .mark { bottom: calc(10px + var(--sb)); } }

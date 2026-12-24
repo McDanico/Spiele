@@ -1,0 +1,29 @@
+/* SNAILGUN – menus like glass bubbles in the dark: round shapes, lime glow, magenta. Layout: base.css, shared: action.css */
+:root {
+  color-scheme: light;
+  --ink: #16102e; --text: #16102e; --gold: #ffe14a; --red: #d82a6a; --green: #2f9a3a; --rival: #ff5ab4;
+  --board: #eaffd0; --plate: #eaffd0; --cell: #c8f09a; --line: #16102e; --veil: rgba(14,10,36,0.62); --h2: #c0207e;
+  --btn: #b6ff3c; --btn-text: #16102e; --btn2: #e83a9a; --btn2-text: #fff; --on: #e83a9a; --on-text: #fff; --accent: #e83a9a; --xp: #3aae5a; --news: #e83a9a; --news-text: #fff; --mirror: radial-gradient(circle at 50% 40%,#7a4ac0,#2a1a56 78%); --rec: #c0207e; --r: 34px;
+}
+html, body { background: #16102e; }
+.logo { gap: 0; } .logo span { color: #d4ff6a; text-shadow: 0 0.05em 0 #8ad82a, 0 0.1em 0 #4a9a2a, 0 0.17em 0 var(--ink); }
+.logo span:last-child { color: #ff7ac8; text-shadow: 0 0.05em 0 #e83a9a, 0 0.1em 0 #9a1f78, 0 0.17em 0 var(--ink); margin-top: -0.08em; transform: scale(1.1) rotate(-2deg); }
+.btn { border: 3px solid var(--ink); border-radius: 999px; box-shadow: 0 5px 0 var(--ink), inset 0 -6px 0 rgba(0,0,0,0.16), inset 0 7px 0 -2px rgba(255,255,255,0.5); }
+.btn.play, .btn.again { background: linear-gradient(#d0ff6a, #8ade2a); -webkit-text-stroke: 0; }
+.board { border: 3px solid var(--ink); background: radial-gradient(circle at 20% 0, #fbfff0, #dcf8b4 70%); box-shadow: 0 7px 0 var(--ink), inset 0 0 0 4px #b6f05a; }
+.plate, .pick, .stat, .gain, .over-tip { border: 3px solid var(--ink); border-radius: 26px; box-shadow: 0 4px 0 var(--ink), inset 0 0 0 2px #b6f05a; }
+.title .plate, .hud .plate, .icon-btn { box-shadow: 0 3px 0 var(--ink), inset 0 0 0 2px #b6f05a; }
+.pick { background: radial-gradient(circle at 20% 0, #fbfff0, #d0f49a 75%); color: var(--text); } .pick em { color: #c0207e; }
+.meta { --veil: rgba(14,10,36,0.8); }
+.over { background: radial-gradient(circle at 50% 30%, rgba(120,30,110,0.6), rgba(14,8,34,0.92) 75%); }
+.over.win { background: radial-gradient(circle at 50% 30%, rgba(90,170,40,0.65), rgba(20,40,40,0.92) 75%); }
+.keys { background: rgba(22,16,46,0.6); }
+.gear i { border-radius: 50%; }
+.tank { position: absolute; left: 50%; top: calc(70px + var(--st)); width: 132px; height: 15px; transform: translateX(-50%); border: 3px solid var(--ink); border-radius: 10px; background: rgba(20,14,44,0.65); overflow: hidden; } .tank i { display: block; height: 100%; width: 100%; border-radius: 6px; background: linear-gradient(#e4ff9a, #8ade2a); } .tank.dry { animation: pulse 0.5s infinite; } .tank.dry i { background: #ff6a90; }
+.gear { top: calc(92px + var(--st)); }
+/* wide and low: the tunnel needs the height, so score and tank move into the free corner */
+@media (max-height: 480px) { .points { left: calc(66px + var(--sl)); transform: none; text-align: left; align-items: flex-start; } .tank { left: calc(66px + var(--sl)); top: calc(58px + var(--st)); width: 92px; transform: none; } .gear { top: calc(82px + var(--st)); } }
+@media (max-height: 480px) { .hud ~ .toast, .newcard { bottom: auto; top: calc(46px + var(--st)); right: calc(8px + var(--sr)); left: auto; width: min(24vw, 230px); max-width: none; } }
+@media (max-height: 480px) { .pick em { top: -11px; right: 12px; padding: 1px 9px; border-radius: 9px; background: var(--ink); color: #fff; } }
+/* wide screens: the snail crawls where the hint would be, so it moves into the tunnel */
+@media (min-aspect-ratio: 1/1) { .tut-hint { bottom: auto; top: 66%; padding: 0 28%; } }
