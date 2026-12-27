@@ -1,0 +1,33 @@
+/* Shared by the building games: purse, fever, rank, bar with things to build. Colours: style.css */
+.purse { position: absolute; left: calc(12px + var(--sl)); top: calc(62px + var(--st)); display: flex; align-items: center; gap: 5px; font: normal 25px var(--head); color: #fff; -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; } .purse i { width: 34px; height: 34px; } .purse b { font-weight: normal; }
+.purse.no { animation: no 0.3s; color: #ff8a8a; } @keyframes no { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.rank { position: absolute; left: calc(12px + var(--sl)); top: calc(97px + var(--st)); width: 112px; font: normal 14px/1 var(--head); color: #fff; } .rank span { -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; white-space: nowrap; } .rank u { display: block; height: 8px; margin-top: 2px; border: 2px solid var(--ink); border-radius: 5px; background: rgba(0,0,0,0.4); overflow: hidden; } .rank u i { display: block; height: 100%; background: #7be05a; transition: width 0.2s; }
+.fever { position: absolute; left: 50%; top: calc(64px + var(--st)); width: min(38vw, 260px); height: 19px; transform: translateX(-50%); border: 3px solid var(--ink); border-radius: 11px; background: rgba(0,0,0,0.42); overflow: hidden; } .fever i { display: block; height: 100%; background: linear-gradient(90deg, #ff9a2e, #ff4f86); transition: width 0.12s; } .fever span { position: absolute; inset: 0; display: grid; place-items: center; font: normal 12px/1 var(--head); color: #fff; letter-spacing: 0.08em; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
+.fever.hot i { background: linear-gradient(90deg, #fff3a0, #ffd23f, #ff9a2e); } .fever.hot { box-shadow: 0 0 0 3px #ffd23f, 0 0 18px 4px rgba(255,210,63,0.8); }
+.bar { position: absolute; left: 50%; bottom: calc(10px + var(--sb)); transform: translateX(-50%); display: flex; gap: 6px; pointer-events: auto; }
+.slot { position: relative; width: clamp(56px, 15.8vw, 78px); height: 80px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; border: 3px solid var(--ink); border-radius: 14px; background: var(--slot, var(--board)); box-shadow: 0 4px 0 var(--ink); touch-action: none; transition: transform 0.08s; } .slot:active { transform: translateY(3px); }
+.slot span { width: 48px; height: 48px; margin-bottom: -2px; } .slot b { font: normal 18px/1.1 var(--head); color: #fff; -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; padding-bottom: 4px; }
+.slot canvas { width: 100%; height: 100%; display: block; }
+.slot.on { background: var(--slot-on, var(--gold)); transform: translateY(-7px); box-shadow: 0 10px 0 var(--ink), 0 0 0 3px #fff inset; } .slot.off span { filter: grayscale(0.8); opacity: 0.6; } .slot.off b { color: #ffb0a8; } .slot.free b { color: #b8ff8a; }
+.slot em { position: absolute; right: -5px; top: -8px; font: normal 17px var(--head); color: #fff; -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; } .slot small { display: none; }
+@media (hover: hover) and (pointer: fine) { .slot small { display: block; position: absolute; left: 5px; top: 2px; font-size: 11px; font-weight: 700; opacity: 0.75; } }
+.hud .mark { bottom: auto; top: calc(88px + var(--st)); font-size: 13px; padding: 1px 9px 1px 4px; } .hud .mark span { width: 18px; height: 18px; } .hud.bossing .mark { display: none; } .boss-bar { bottom: auto; top: calc(89px + var(--st)); width: min(38vw, 260px); }
+.gear { left: auto; right: calc(10px + var(--sr)); top: calc(66px + var(--st)); width: 96px; justify-content: flex-end; }
+.newcard { bottom: auto; top: calc(124px + var(--st)); } .tut-hint { bottom: auto; top: calc(126px + var(--st)); font-size: clamp(19px, 5.4vmin, 30px); } .hud ~ .toast { bottom: 112px; }
+@media (max-height: 480px) {
+  .hud .points { left: calc(64px + var(--sl)); transform: none; align-items: flex-start; } .points b { font-size: 24px; }
+  .fever { left: calc(10px + var(--sl)); transform: none; width: 96px; top: calc(136px + var(--st)); height: 17px; } .rank { width: 96px; } .boss-bar { left: 50%; top: 8px; width: 26vw; bottom: auto; }
+  .hud .mark { left: calc(10px + var(--sl)); top: auto; bottom: calc(8px + var(--sb)); font-size: 11px; max-width: 200px; overflow: hidden; }
+  .gear { right: auto; left: calc(10px + var(--sl)); top: calc(162px + var(--st)); width: 92px; justify-content: flex-start; } .hearts { max-width: 92px; }
+  .bar { left: auto; right: calc(8px + var(--sr)); bottom: 50%; transform: translateY(calc(50% + 22px)); flex-direction: column; gap: 5px; } .slot { width: 76px; height: min(58px, 14.5vh); flex-direction: row; justify-content: center; gap: 2px; } .slot span { width: 32px; height: 32px; margin: 0; } .slot b { font-size: 15px; padding: 0; } .slot.on { transform: translateX(-7px); box-shadow: 0 4px 0 var(--ink), 0 0 0 3px #fff inset; }
+  .newcard { top: auto; bottom: 10px; right: 100px; } .tut-hint { top: 12px; bottom: auto; padding: 0 20%; font-size: 19px; } .hud ~ .toast { right: 100px; }
+}
+.banner { white-space: normal; text-wrap: balance; }
+.newcard { color: var(--news-text); }
+@media (min-height: 481px) and (max-width: 560px) { .hud .mark { max-width: 47vw; width: max-content; white-space: normal; line-height: 1.1; text-align: left; } }
+/* wide but not flat (tablet, small window): the title column keeps to its width */
+@media (min-aspect-ratio: 115/100) { .title-low .btn.play { width: 100%; } }
+@media (min-aspect-ratio: 115/100) and (min-height: 481px) { .logo { font-size: min(18vh, 10vw, 150px); } .title-low .btn.play { font-size: min(11vh, 7vw, 74px); } .title-low { padding-bottom: 12px; } }
+/* very flat (300 high) and very narrow (280 wide) */
+@media (max-height: 330px) { .title .logo { font-size: 19vh; } .title .first, .title .keys, .over-stats { display: none; } .title { padding-top: 4px; } .title-low { gap: 5px; } .title-low .btn.play { font-size: 32px; padding: 3px 0 0; } .title-low .btn { min-height: 34px; } .title-low .mbtn { height: 40px; } }
+@media (max-width: 340px) { .fever { left: auto; right: 10px; transform: none; width: 92px; } .gear { top: calc(88px + var(--st)); } .hud .mark { left: auto; right: 8px; transform: none; top: calc(122px + var(--st)); } .boss-bar { left: auto; right: 10px; transform: none; width: 92px; top: calc(122px + var(--st)); } .bar { gap: 4px; } .slot { width: 17vw; } .tut-hint, .newcard { top: calc(156px + var(--st)); } }

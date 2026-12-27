@@ -1,0 +1,26 @@
+/* GIANTHILL – menus like carved earth: dark brown boards, amber light. Layout: base.css, shared: action.css, build.css */
+:root {
+  color-scheme: dark;
+  --ink: #241a30; --text: #fff0d8; --gold: #ffd23f; --red: #ff5a5a; --green: #7ad04a; --rival: #ffc48a;
+  --board: #5a3a34; --plate: #6e4a3e; --cell: #7c5646; --line: #241a30; --veil: rgba(30,16,30,0.72); --h2: #ffc86a;
+  --btn: #f08a2a; --btn-text: #fff; --btn2: #8a5e48; --btn2-text: #fff0d8; --on: #7ad04a; --on-text: #241a30; --accent: #ff8a3a; --xp: #ffae2a; --news: #ffd98a; --news-text: #241a30; --mirror: linear-gradient(#7a4a3a,#4a2c30 70%); --rec: #ff7a5a; --r: 20px;
+  --slot: #7c5646; --slot-on: #ffb52a;
+}
+html, body { background: #38202a; }
+.logo span { color: #ffe0a0; text-shadow: 0 0.05em 0 #e09a3e, 0 0.1em 0 #8a4a2a, 0 0.17em 0 var(--ink); }
+.logo span:last-child { color: #ff6a4a; text-shadow: 0 0.05em 0 #ffb08a, 0 0.1em 0 #a82a34, 0 0.17em 0 var(--ink); margin-top: -0.14em; }
+.btn { border: 3px solid var(--ink); border-radius: 22px; box-shadow: 0 5px 0 var(--ink), inset 0 3px 0 rgba(255,255,255,0.3), inset 0 -5px 0 rgba(36,26,48,0.2); }
+/* the big button is a row of ants: three round body parts */
+.btn.play, .btn.again { border-radius: 40px; background: radial-gradient(ellipse 34% 90% at 14% 42%, #ff8a5a, transparent 70%), radial-gradient(ellipse 34% 90% at 86% 42%, #ff8a5a, transparent 70%), linear-gradient(#f0543a, #b82a34); }
+.board, .plate, .pick, .stat, .gain, .over-tip { border: 3px solid var(--ink); box-shadow: 0 5px 0 rgba(20,10,24,0.9); }
+.board { background: radial-gradient(circle at 12% 8%, rgba(255,220,170,0.13) 0 7px, transparent 8px), radial-gradient(circle at 88% 16%, rgba(255,220,170,0.1) 0 10px, transparent 11px), radial-gradient(circle at 76% 92%, rgba(0,0,0,0.14) 0 12px, transparent 13px), linear-gradient(#6a453c, #4a2c30); }
+.pick { background: linear-gradient(#8a5e48, #5a3a34); color: var(--text); } .pick em { color: #ffc86a; }
+.title .plate, .hud .plate, .icon-btn { box-shadow: 0 3px 0 var(--ink); }
+.title-best, .title .first { margin-top: 4px; }
+.meta { --veil: rgba(30,16,30,0.86); }
+.over { background: linear-gradient(rgba(90,50,40,0.6), rgba(26,14,28,0.95)); }
+.over.win { background: linear-gradient(rgba(240,140,40,0.55), rgba(90,36,40,0.94)); }
+.keys { background: rgba(30,16,30,0.7); }
+/* one big horn instead of a row of things to build */
+.bar .slot { width: min(62vw, 270px); height: 74px; flex-direction: row; justify-content: center; align-items: center; gap: 8px; border-radius: 24px; } .bar .slot span { width: 62px; height: 62px; margin: 0; } .bar .slot b { font-size: 26px; padding: 0; } .bar .slot.on { transform: none; box-shadow: 0 5px 0 var(--ink), 0 0 0 3px rgba(255,255,255,0.6) inset, 0 0 18px rgba(255,200,80,0.7); } .bar .slot em { font-size: 24px; right: 8px; top: -11px; } .bar .slot small { display: none; }
+@media (max-height: 480px) { .bar { bottom: 8px; transform: none; } .bar .slot { width: 84px; height: 150px; flex-direction: column; } .bar .slot b { font-size: 16px; } .bar .slot.on { transform: none; } .pick em { top: -11px; right: 12px; padding: 1px 9px; border-radius: 9px; background: var(--ink); color: #fff; } }
