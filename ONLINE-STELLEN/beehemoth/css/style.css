@@ -1,0 +1,23 @@
+/* BEEHEMOTH – menus like honeycomb: gold plates with cut corners on violet. Layout: base.css, shared: action.css, build.css */
+:root {
+  color-scheme: light;
+  --ink: #2e1a3a; --text: #2e1a3a; --gold: #ffd23f; --red: #f0384e; --green: #4aa83a; --rival: #ffd0a0;
+  --board: #fff3c4; --plate: #ffe28a; --cell: #ffd468; --line: #2e1a3a; --veil: rgba(70,30,100,0.64); --h2: #7a3ab8;
+  --btn: #ffae1e; --btn-text: #fff; --btn2: #e8d4ff; --btn2-text: #2e1a3a; --on: #7a3ab8; --on-text: #fff; --accent: #8a45d8; --xp: #ff9e14; --news: #f0e0ff; --news-text: #2e1a3a; --mirror: linear-gradient(#ffe0f0,#ffd08a 70%); --rec: #c02a6a; --r: 12px;
+  --slot: #fff0c0; --slot-on: #ffc42e;
+}
+html, body { background: #e88ac0; }
+.logo span { color: #ffd23f; text-shadow: 0 0.05em 0 #ff9e14, 0 0.1em 0 #a8541e, 0 0.17em 0 var(--ink); }
+.logo span:last-child { color: #fff; text-shadow: 0 0.05em 0 #e0c0ff, 0 0.1em 0 #8a45d8, 0 0.17em 0 var(--ink); margin-top: -0.14em; }
+.btn { border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 5px 0 var(--ink), inset 0 3px 0 rgba(255,255,255,0.55), inset 0 -5px 0 rgba(46,26,58,0.13); }
+/* the big button is a full honeycomb: honey runs down from the top */
+.btn.play, .btn.again { border-radius: 24px; background: radial-gradient(ellipse 9% 46% at 14% 0, #fff0a0 98%, transparent), radial-gradient(ellipse 6% 66% at 27% 0, #fff0a0 98%, transparent), radial-gradient(ellipse 10% 40% at 80% 0, #fff0a0 98%, transparent), radial-gradient(ellipse 5% 58% at 91% 0, #fff0a0 98%, transparent), linear-gradient(#ffc42e, #ff8e14); }
+.board, .plate, .pick, .stat, .gain, .over-tip { border: 3px solid var(--ink); box-shadow: 0 5px 0 rgba(46,26,58,0.85); }
+.board, .pick { --h: rgba(255,174,30,0.24); background: linear-gradient(60deg, var(--h) 12%, transparent 12.500%, transparent 87%, var(--h) 87.500%) 0 0/36px 62px, linear-gradient(-60deg, var(--h) 12%, transparent 12.500%, transparent 87%, var(--h) 87.500%) 0 0/36px 62px, var(--board); } .pick { color: var(--ink); } .pick em { color: #7a3ab8; }
+.title .plate, .hud .plate, .icon-btn { box-shadow: 0 3px 0 var(--ink); }
+.title-best, .title .first { margin-top: 4px; }
+.meta { --veil: rgba(70,30,100,0.82); }
+.over { background: linear-gradient(rgba(120,60,140,0.55), rgba(40,18,60,0.93)); }
+.over.win { background: linear-gradient(rgba(255,174,30,0.6), rgba(110,44,110,0.92)); }
+.keys { background: rgba(70,30,100,0.65); }
+@media (max-height: 480px) { .pick em { top: -11px; right: 12px; padding: 1px 9px; border-radius: 9px; background: var(--ink); color: #fff; } }
