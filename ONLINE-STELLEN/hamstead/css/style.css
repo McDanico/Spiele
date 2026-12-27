@@ -1,0 +1,24 @@
+/* HAMSTEAD – menus like village signs: warm wood, cream paper, red roofs. Layout: base.css, shared: action.css, build.css */
+:root {
+  color-scheme: light;
+  --ink: #33203a; --text: #33203a; --gold: #ffd23f; --red: #e8384e; --green: #4a9a3a; --rival: #c8d0f0;
+  --board: #fff4dc; --plate: #ffe6b4; --cell: #ffdc9a; --line: #33203a; --veil: rgba(74,36,50,0.62); --h2: #b04a24;
+  --btn: #f0803a; --btn-text: #fff; --btn2: #ffd98a; --btn2-text: #33203a; --on: #4a9a3a; --on-text: #fff; --accent: #e8604a; --xp: #ffae2a; --news: #ffe9a0; --news-text: #33203a; --mirror: linear-gradient(#ffe2a0,#ffc88a 70%); --rec: #c8323e; --r: 14px;
+  --slot: #fff0d0; --slot-on: #ffc84a;
+}
+html, body { background: #3f8a3c; }
+.logo span { color: #fff4dc; text-shadow: 0 0.05em 0 #e8a45a, 0 0.1em 0 #a8562a, 0 0.17em 0 var(--ink); }
+.logo span:last-child { color: #ff7a5a; text-shadow: 0 0.05em 0 #ffd0b0, 0 0.1em 0 #b0342e, 0 0.17em 0 var(--ink); margin-top: -0.14em; }
+.btn { border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 5px 0 var(--ink), inset 0 3px 0 rgba(255,255,255,0.45), inset 0 -5px 0 rgba(51,32,58,0.14); }
+/* the big button is a house: red roof tiles above a wooden wall */
+.btn.play, .btn.again { background: radial-gradient(circle at 12px 0, #ff7a5a 11px, transparent 12px) 0 0/24px 13px repeat-x, linear-gradient(#e8483a 0 7px, #ffae3a 7px 100%); border-radius: 12px 12px 20px 20px; text-shadow: 0 0.06em 0 var(--ink); }
+.board, .plate, .pick, .stat, .gain, .over-tip { border: 3px solid var(--ink); box-shadow: 0 5px 0 rgba(51,32,58,0.85); }
+.board { background: radial-gradient(circle at 14px 0, #e8604a 12px, transparent 13px) 0 0/28px 15px repeat-x, var(--board); }
+.pick { background: radial-gradient(circle at 12px 0, #e8604a 11px, transparent 12px) 0 0/24px 13px repeat-x, linear-gradient(#fff8e8, #ffe2ac); color: var(--ink); } .pick em { color: #b04a24; }
+.title .plate, .hud .plate, .icon-btn { box-shadow: 0 3px 0 var(--ink); }
+.title-best, .title .first { margin-top: 4px; }
+.meta { --veil: rgba(74,36,50,0.82); }
+.over { background: linear-gradient(rgba(120,60,50,0.55), rgba(46,24,44,0.93)); }
+.over.win { background: linear-gradient(rgba(240,160,60,0.6), rgba(110,44,50,0.92)); }
+.keys { background: rgba(74,36,50,0.65); }
+@media (max-height: 480px) { .pick em { top: -11px; right: 12px; padding: 1px 9px; border-radius: 9px; background: var(--ink); color: #fff; } }
