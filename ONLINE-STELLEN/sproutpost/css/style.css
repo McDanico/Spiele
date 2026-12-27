@@ -1,0 +1,24 @@
+/* SPROUTPOST – menus like seed packets: cream paper, green edge, tomato red buttons. Layout: base.css, shared: action.css, build.css */
+:root {
+  color-scheme: light;
+  --ink: #2a2238; --text: #2a2238; --gold: #ffd23f; --red: #e8484e; --green: #3a9a4a; --rival: #ffb27a;
+  --board: #fffbe8; --plate: #f0f8d0; --cell: #e2f2bc; --line: #2a2238; --veil: rgba(28,58,34,0.6); --h2: #2f7f3a;
+  --btn: #e8484e; --btn-text: #fff; --btn2: #ffe9a0; --btn2-text: #2a2238; --on: #3a9a4a; --on-text: #fff; --accent: #e8484e; --xp: #7ac83a; --news: #fff0b0; --news-text: #2a2238; --mirror: linear-gradient(#9ad8f8,#d8f4c0 70%); --rec: #c8323e; --r: 16px;
+  --slot: #fff3cc; --slot-on: #ffd84a;
+}
+html, body { background: #8bd04c; }
+.logo span { color: #fff; text-shadow: 0 0.05em 0 #d8f4a0, 0 0.1em 0 #4aa63a, 0 0.17em 0 var(--ink); }
+.logo span:last-child { color: #ffd23f; text-shadow: 0 0.05em 0 #ff9a2e, 0 0.1em 0 #e8484e, 0 0.17em 0 var(--ink); margin-top: -0.14em; }
+.btn { border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 5px 0 var(--ink), inset 0 3px 0 rgba(255,255,255,0.45), inset 0 -5px 0 rgba(42,34,56,0.12); }
+/* the big button is a radish: red body, green leaves on top */
+.btn.play, .btn.again { background: linear-gradient(#ff6a7a, #e0304a); border-radius: 26px; }
+.btn.play::before, .btn.again::before { content: ''; position: absolute; left: 50%; top: -17px; width: 58px; height: 18px; margin-left: -29px; background: radial-gradient(ellipse 13px 18px at 25% 100%, #5cc84a 96%, transparent), radial-gradient(ellipse 13px 18px at 75% 100%, #5cc84a 96%, transparent), radial-gradient(ellipse 11px 18px at 50% 100%, #7ade5a 96%, transparent); filter: drop-shadow(0 0 0 var(--ink)); }
+.board, .plate, .pick, .stat, .gain, .over-tip { border: 3px solid var(--ink); box-shadow: 0 5px 0 rgba(42,34,56,0.8); }
+.board { background: linear-gradient(#5cc84a 0 8px, transparent 8px), var(--board); } .pick { background: linear-gradient(#5cc84a 0 10px, transparent 10px), linear-gradient(#fffdf0, #f4f0c0); color: var(--ink); } .pick em { color: #c8323e; }
+.title .plate, .hud .plate, .icon-btn { box-shadow: 0 3px 0 var(--ink); }
+.title-best, .title .first { margin-top: 4px; }
+.meta { --veil: rgba(28,58,34,0.8); }
+.over { background: linear-gradient(rgba(60,90,50,0.55), rgba(26,34,30,0.92)); }
+.over.win { background: linear-gradient(rgba(80,170,60,0.6), rgba(20,70,40,0.92)); }
+.keys { background: rgba(28,58,34,0.65); }
+@media (max-height: 480px) { .pick em { top: -11px; right: 12px; padding: 1px 9px; border-radius: 9px; background: var(--ink); color: #fff; } }
