@@ -1,0 +1,23 @@
+/* CRABITAT – menus like driftwood and sand on turquoise. Layout: base.css, shared: action.css, build.css */
+:root {
+  color-scheme: light;
+  --ink: #1e2a4a; --text: #1e2a4a; --gold: #ffd23f; --red: #f0384e; --green: #2a9a5a; --rival: #b8f0ff;
+  --board: #fff0cc; --plate: #ffe6ac; --cell: #ffd98a; --line: #1e2a4a; --veil: rgba(10,60,110,0.62); --h2: #d8433a;
+  --btn: #ff6a4e; --btn-text: #fff; --btn2: #c4f4fa; --btn2-text: #1e2a4a; --on: #16a0c0; --on-text: #fff; --accent: #16a0c0; --xp: #2ab8d8; --news: #d8f8ff; --news-text: #1e2a4a; --mirror: linear-gradient(#7adcf4,#ffe4a0 68%); --rec: #d8433a; --r: 16px;
+  --slot: #fff3d4; --slot-on: #ffd23f;
+}
+html, body { background: #1eb4d0; }
+.logo span { color: #ff6a4e; text-shadow: 0 0.05em 0 #ffb08a, 0 0.1em 0 #b8302e, 0 0.17em 0 var(--ink); }
+.logo span:last-child { color: #fff0c0; text-shadow: 0 0.05em 0 #ffd98a, 0 0.1em 0 #d8923a, 0 0.17em 0 var(--ink); margin-top: -0.14em; }
+.btn { border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink), inset 0 3px 0 rgba(255,255,255,0.5), inset 0 -5px 0 rgba(30,42,74,0.13); }
+/* the big button is the beach itself: red sky of the crab above, a wave rolls along the bottom */
+.btn.play, .btn.again { border-radius: 26px; background: radial-gradient(circle at 50% 135%, transparent 62%, #ffffff 63% 72%, transparent 73%) 0 100%/46px 26px repeat-x, radial-gradient(circle at 50% 135%, #2ab8d8 62%, transparent 63%) 0 100%/46px 26px repeat-x, linear-gradient(#ff8a5e, #ff5a48); }
+.board, .plate, .pick, .stat, .gain, .over-tip { border: 3px solid var(--ink); box-shadow: 0 5px 0 rgba(30,42,74,0.85); }
+.board, .pick { background: radial-gradient(circle, rgba(200,130,50,0.22) 1.200px, transparent 1.700px) 0 0/17px 17px, radial-gradient(circle, rgba(200,130,50,0.16) 1px, transparent 1.500px) 8px 9px/23px 23px, var(--board); } .pick { color: var(--ink); } .pick em { color: #c03a30; }
+.title .plate, .hud .plate, .icon-btn { box-shadow: 0 3px 0 var(--ink); }
+.title-best, .title .first { margin-top: 4px; }
+.meta { --veil: rgba(10,60,110,0.82); }
+.over { background: linear-gradient(rgba(20,120,170,0.6), rgba(10,30,70,0.93)); }
+.over.win { background: linear-gradient(rgba(255,170,80,0.6), rgba(20,90,140,0.92)); }
+.keys { background: rgba(10,60,110,0.65); }
+@media (max-height: 480px) { .pick em { top: -11px; right: 12px; padding: 1px 9px; border-radius: 9px; background: var(--ink); color: #fff; } }
